@@ -498,6 +498,88 @@ SELECT tag_id, COUNT(*) AS counter
   return $tags;
 }
 
+// a pair of tags that is not a pair of duplicates, whatever their similarity. The smallest id
+// first: a pair is stored once
+function p_ai_dismiss_tag_pair($tag_id, $other_tag_id)
+{
+  $ids = array((int)$tag_id, (int)$other_tag_id);
+  sort($ids);
+
+  mass_inserts(
+    P_AI_TAG_DISMISSED_TABLE,
+    array('tag_id_a', 'tag_id_b'),
+    array(array('tag_id_a' => $ids[0], 'tag_id_b' => $ids[1])),
+    array('ignore' => true)
+  );
+}
+
+// the pairs of indexed tags close enough to be duplicates, the closest first, without the
+// dismissed ones. Each pair goes from the tag to remove to the tag to keep: the one with the most
+// photos, then the one not created by the AI, then the oldest
+function p_ai_duplicate_tags($threshold, $limit)
+{
+  $rows = query2array('
+SELECT a.tag_id AS a_id, ta.name AS a_name, ta.url_name AS a_url_name, ta.ai AS a_ai,
+    b.tag_id AS b_id, tb.name AS b_name, tb.url_name AS b_url_name, tb.ai AS b_ai,
+    1 - VEC_DISTANCE_COSINE(a.embedding, b.embedding) AS score
+  FROM '.P_AI_TAG_VECTORS_TABLE.' AS a
+    JOIN '.P_AI_TAG_VECTORS_TABLE.' AS b ON b.embedding_model = a.embedding_model AND b.tag_id > a.tag_id
+    JOIN '.TAGS_TABLE.' AS ta ON ta.id = a.tag_id
+    JOIN '.TAGS_TABLE.' AS tb ON tb.id = b.tag_id
+    LEFT JOIN '.P_AI_TAG_DISMISSED_TABLE.' AS d ON d.tag_id_a = a.tag_id AND d.tag_id_b = b.tag_id
+  WHERE d.tag_id_a IS NULL
+  HAVING score >='.number_format((float)$threshold, 3, '.', '').'
+  ORDER BY score DESC
+  LIMIT '.(int)$limit.'
+;');
+  if (empty($rows))
+  {
+    return array();
+  }
+
+  $tag_ids = array_unique(array_merge(array_column($rows, 'a_id'), array_column($rows, 'b_id')));
+  $counters = query2array('
+SELECT tag_id, COUNT(*) AS counter
+  FROM '.IMAGE_TAG_TABLE.'
+  WHERE tag_id IN ('.implode(',', array_map('intval', $tag_ids)).')
+  GROUP BY tag_id
+;', 'tag_id', 'counter');
+
+  $pairs = array();
+  foreach ($rows as $row)
+  {
+    $tags = array();
+    foreach (array('a', 'b') as $side)
+    {
+      $tag = array(
+        'id' => $row[$side.'_id'],
+        'name' => $row[$side.'_name'],
+        'url_name' => $row[$side.'_url_name'],
+      );
+      $tags[$side] = array(
+        'id' => (int)$tag['id'],
+        'name' => trigger_change('render_tag_name', $tag['name'], $tag),
+        'counter' => (int)($counters[$tag['id']] ?? 0),
+        'ai' => 'true' === $row[$side.'_ai'],
+      );
+    }
+
+    // a is the oldest of the two
+    $a = $tags['a'];
+    $b = $tags['b'];
+    $keep_b = $b['counter'] > $a['counter']
+      || ($b['counter'] === $a['counter'] && $a['ai'] && !$b['ai']);
+
+    $pairs[] = array(
+      'from' => $keep_b ? $a : $b,
+      'to' => $keep_b ? $b : $a,
+      'score' => round((float)$row['score'], 3),
+    );
+  }
+
+  return $pairs;
+}
+
 // smart and closed modes: the tags of a photo chosen by their similarity with it, among the
 // indexed tags and the candidates of the AI, a candidate becoming the existing tag it names.
 // A candidate too close to a kept tag is not created: it would only repeat it ("formule un"

@@ -101,6 +101,7 @@ class piwigo_ai_maintain extends PluginMaintain
     pwg_query('DROP TABLE IF EXISTS `'. P_AI_TICKETS_TABLE .'`;');
     pwg_query('DROP TABLE IF EXISTS `'. P_AI_IMAGE_VECTORS_TABLE .'`;');
     pwg_query('DROP TABLE IF EXISTS `'. P_AI_TAG_VECTORS_TABLE .'`;');
+    pwg_query('DROP TABLE IF EXISTS `'. P_AI_TAG_DISMISSED_TABLE .'`;');
 
     // embedding and embedding_model are still there only where the migration 5 never ran
     $this->drop_columns(IMAGES_TABLE, array('ocr', 'ai_description', 'embedding', 'embedding_model'));

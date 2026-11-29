@@ -174,3 +174,15 @@
 .p-ai-similar-merge p {
   margin-left: 6px;
 }
+
+.p-ai-duplicate-row {
+  @apply grid grid-cols-[1fr_16px_1fr_40px_auto_auto_auto] items-center gap-2 h-7 shrink-0;
+}
+
+.p-ai-duplicate-merge {
+  @apply bg-[#F7C388] text-[#3C3C3C];
+}
+
+.p-ai-duplicate-merged {
+  @apply flex items-center gap-1 h-7 shrink-0 px-2 rounded;
+}

@@ -265,6 +265,7 @@ $(function() {
 
   function render(new_state) {
     state = new_state;
+    p_ai_tags.indexation = new_state;
 
     // the indexation is over: its start message goes, unless the core shows another one by now
     if (!state.in_progress && started_text !== null) {
@@ -329,5 +330,209 @@ $(function() {
     if (settings.url.indexOf('method=pwg.tags.') !== -1) {
       p_ai_realtime.refresh();
     }
+  });
+});
+
+// the pairs of tags close enough to be duplicates, in their modal of admin/template/tags.tpl
+$(function() {
+  const add_tag = document.querySelector('.tag-header #add-tag');
+  const button = $('#p_ai_duplicate_tags');
+  if (!add_tag || !button.length || typeof p_ai_tags === 'undefined') return;
+
+  button.insertAfter(add_tag).show();
+
+  const modal = $('#p_ai_duplicates_modal');
+  const row_template = document.getElementById('p_ai_duplicate_row');
+  const merged_template = document.getElementById('p_ai_duplicate_merged');
+  let request = null;
+  let pairs = [];
+  let more = false;
+
+  function show(part, message) {
+    $('#p_ai_duplicates_loading').toggle(part === 'loading');
+    $('#p_ai_duplicates_message').text(message || '').toggle(part === 'message');
+    $('#p_ai_duplicates_list').toggle(part === 'list');
+  }
+
+  // names are set as text, never as HTML
+  function fill_tag(cell, tag) {
+    cell.find('.p-ai-duplicate-name').text(tag.name);
+    cell.find('.p-ai-duplicate-counter').text(' (' + tag.counter + ')');
+  }
+
+  // the rows come from the template of admin/template/tags.tpl
+  function render() {
+    // a row that leaves under the mouse would leave its tooltip on the page
+    $('#tiptip_holder').hide();
+
+    if (pairs.length === 0) {
+      // the list is empty but the server has other pairs
+      if (more) {
+        load();
+        return;
+      }
+      show('message', p_ai_str_duplicates_none);
+      return;
+    }
+
+    const rows = $('#p_ai_duplicates_rows');
+    const scroll = rows.scrollTop();
+    rows.empty();
+
+    pairs.forEach(function(pair, index) {
+      // a merged pair keeps its place, as a message
+      if (pair.merged) {
+        const done = $(merged_template.content.firstElementChild).clone();
+        done.find('span').text(p_ai_str_duplicates_merged
+          .replace('%s1', function() { return pair.from.name; })
+          .replace('%s2', function() { return pair.to.name; }));
+        rows.append(done);
+        return;
+      }
+
+      const row = $(row_template.content.firstElementChild).clone().attr('data-index', index);
+      fill_tag(row.find('.p-ai-duplicate-from'), pair.from);
+      fill_tag(row.find('.p-ai-duplicate-to'), pair.to);
+      row.find('.p-ai-duplicate-score').text(Math.round(pair.score * 100) + '%');
+      if (pair.busy) {
+        row.css({ opacity: 0.5, 'pointer-events': 'none' });
+      }
+      // the options of the core for its .tiptip (admin footer.tpl)
+      row.find('[title]').tipTip({ delay: 0, fadeIn: 200, fadeOut: 200 });
+      rows.append(row);
+    });
+
+    show('list');
+    rows.scrollTop(scroll);
+  }
+
+  function pair_of(element) {
+    return pairs[$(element).closest('.p-ai-duplicate-row').attr('data-index')];
+  }
+
+  // with the merge of the core (pwg.tags.merge): the photos of the first tag get the second one,
+  // then the first tag is deleted
+  function merge(pair) {
+    pair.busy = true;
+    render();
+
+    $.ajax({
+      url: 'ws.php?format=json&method=pwg.tags.merge',
+      type: 'POST',
+      dataType: 'json',
+      data: { destination_tag_id: pair.to.id, merge_tag_id: [pair.from.id], pwg_token: p_ai_pwg_token },
+      success: function(res) {
+        if (res.stat !== 'ok') {
+          modal.fadeOut();
+          showError(res.message);
+          return;
+        }
+
+        p_ai_apply_merge(res.result);
+
+        pair.busy = false;
+        pair.merged = true;
+
+        // the deleted tag leaves the other pairs, the kept one gets its new number of photos
+        const count = res.result.images_in_merged_tag.length;
+        pairs = pairs.filter(function(other) {
+          return other.merged || (other.from.id !== pair.from.id && other.to.id !== pair.from.id);
+        });
+        pairs.forEach(function(other) {
+          [other.from, other.to].forEach(function(tag) {
+            if (tag.id === pair.to.id) {
+              tag.counter = count;
+            }
+          });
+        });
+        render();
+      },
+      error: function(e) {
+        modal.fadeOut();
+        showError(e.responseJSON?.message ?? e.statusText);
+      }
+    });
+  }
+
+  // the pair is not a pair of duplicates: the server stops listing it
+  function dismiss(pair) {
+    pair.busy = true;
+    render();
+
+    $.ajax({
+      url: 'ws.php?format=json&method=pwg.ai.dismiss_tag_pair',
+      type: 'POST',
+      dataType: 'json',
+      data: { tag_id: pair.from.id, other_tag_id: pair.to.id, pwg_token: p_ai_pwg_token },
+      success: function(res) {
+        if (res.stat !== 'ok') {
+          modal.fadeOut();
+          showError(res.message);
+          return;
+        }
+
+        pairs.splice(pairs.indexOf(pair), 1);
+        render();
+      },
+      error: function(e) {
+        modal.fadeOut();
+        showError(e.responseJSON?.message ?? e.statusText);
+      }
+    });
+  }
+
+  $('#p_ai_duplicates_rows')
+    .on('click', '.p-ai-duplicate-swap', function() {
+      const pair = pair_of(this);
+      const from = pair.from;
+      pair.from = pair.to;
+      pair.to = from;
+      render();
+    })
+    .on('click', '.p-ai-duplicate-merge', function() {
+      merge(pair_of(this));
+    })
+    .on('click', '.p-ai-duplicate-dismiss', function() {
+      dismiss(pair_of(this));
+    });
+
+  function load() {
+    if (request) request.abort();
+    show('loading');
+    request = $.ajax({
+      url: 'ws.php?format=json&method=pwg.ai.duplicate_tags',
+      type: 'GET',
+      dataType: 'json',
+      success: function(res) {
+        if (res.stat !== 'ok') {
+          show('message', p_ai_str_duplicates_error);
+        } else {
+          pairs = res.result.pairs;
+          more = res.result.more;
+          $('#p_ai_duplicates_more').toggle(more);
+          render();
+        }
+      },
+      error: function(xhr, status) {
+        // a new opening has replaced this request
+        if (status === 'abort') return;
+        show('message', p_ai_str_duplicates_error);
+      }
+    });
+  }
+
+  button.on('click', function() {
+    modal.fadeIn();
+
+    if (p_ai_tags.indexation.indexed < 2) {
+      show('message', p_ai_str_duplicates_not_indexed);
+      return;
+    }
+
+    load();
+  });
+
+  $('#p_ai_duplicates_close, #p_ai_duplicates_cancel').on('click', function() {
+    modal.fadeOut();
   });
 });

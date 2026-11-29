@@ -129,6 +129,36 @@ function p_ai_add_methods($arr)
   );
 
   $service->addMethod(
+    'pwg.ai.duplicate_tags',
+    'p_ws_ai_duplicate_tags',
+    array(),
+    'Returns the pairs of indexed tags close enough to be duplicates, each from the tag to remove to the tag to keep.',
+    null,
+    array(
+      'hidden' => false,
+      'post_only' => false,
+      'admin_only' => true,
+    )
+  );
+
+  $service->addMethod(
+    'pwg.ai.dismiss_tag_pair',
+    'p_ws_ai_dismiss_tag_pair',
+    array(
+      'tag_id' => array('type' => WS_TYPE_ID),
+      'other_tag_id' => array('type' => WS_TYPE_ID),
+      'pwg_token' => array(),
+    ),
+    'Marks two tags as not being duplicates: the pair leaves the duplicate tags.',
+    null,
+    array(
+      'hidden' => false,
+      'post_only' => true,
+      'admin_only' => true,
+    )
+  );
+
+  $service->addMethod(
     'pwg.ai.tickets.getList',
     'p_ws_ai_tickets_getList',
     array(
@@ -568,6 +598,61 @@ function p_ws_ai_similar_tags($params)
     'indexed' => null !== $tags,
     'tags' => null !== $tags ? $tags : array(),
   );
+}
+
+/**
+ * `WS Piwigo AI` : the pairs of indexed tags close enough to be duplicates
+ */
+function p_ws_ai_duplicate_tags($params)
+{
+  if (!connected_with_pwg_ui())
+  {
+    return new PwgError(401, 'Access Denied');
+  }
+
+  // one pair more than shown tells whether there are others
+  $pairs = p_ai_duplicate_tags(P_AI_DUPLICATE_THRESHOLD, P_AI_DUPLICATE_PAIRS + 1);
+
+  return array(
+    'pairs' => array_slice($pairs, 0, P_AI_DUPLICATE_PAIRS),
+    'more' => count($pairs) > P_AI_DUPLICATE_PAIRS,
+  );
+}
+
+/**
+ * `WS Piwigo AI` : two tags that are not duplicates
+ */
+function p_ws_ai_dismiss_tag_pair($params)
+{
+  if (!connected_with_pwg_ui())
+  {
+    return new PwgError(401, 'Access Denied');
+  }
+
+  if (get_pwg_token() != $params['pwg_token'])
+  {
+    return new PwgError(403, l10n('Invalid security token'));
+  }
+
+  $tag_ids = array_unique(array((int)$params['tag_id'], (int)$params['other_tag_id']));
+  if (2 !== count($tag_ids))
+  {
+    return new PwgError(WS_ERR_INVALID_PARAM, 'A pair needs two tags');
+  }
+
+  list($count) = pwg_db_fetch_row(pwg_query('
+SELECT COUNT(*)
+  FROM '.TAGS_TABLE.'
+  WHERE id IN ('.implode(',', $tag_ids).')
+;'));
+  if (2 != $count)
+  {
+    return new PwgError(404, 'Tag not found');
+  }
+
+  p_ai_dismiss_tag_pair($params['tag_id'], $params['other_tag_id']);
+
+  return array('dismissed' => true);
 }
 
 /**

@@ -124,6 +124,13 @@ DELETE
   FROM '.P_AI_TAG_VECTORS_TABLE.'
   WHERE tag_id = '.$tag_id.'
 ;');
+
+    // a pair was dismissed for the names its tags had
+    pwg_query('
+DELETE
+  FROM '.P_AI_TAG_DISMISSED_TABLE.'
+  WHERE tag_id_a = '.$tag_id.' OR tag_id_b = '.$tag_id.'
+;');
   }
 }
 
@@ -137,10 +144,18 @@ function p_ai_delete_tags($tag_ids)
     return;
   }
 
+  $ids = implode(',', array_map('intval', $tag_ids));
+
   pwg_query('
 DELETE
   FROM '.P_AI_TAG_VECTORS_TABLE.'
-  WHERE tag_id IN ('.implode(',', array_map('intval', $tag_ids)).')
+  WHERE tag_id IN ('.$ids.')
+;');
+
+  pwg_query('
+DELETE
+  FROM '.P_AI_TAG_DISMISSED_TABLE.'
+  WHERE tag_id_a IN ('.$ids.') OR tag_id_b IN ('.$ids.')
 ;');
 }
 
