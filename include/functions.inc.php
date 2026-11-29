@@ -435,6 +435,17 @@ function p_ai_cosine(array $a, array $b)
   return $norm_a > 0 && $norm_b > 0 ? $dot / sqrt($norm_a * $norm_b) : 0.0;
 }
 
+// a similarity set in the local config ($conf[$key]), or $default when it is not a number
+// between 0 and 1
+function p_ai_conf_score($key, $default)
+{
+  global $conf;
+
+  $score = $conf[$key] ?? null;
+
+  return is_numeric($score) && $score >= 0 && $score <= 1 ? (float)$score : $default;
+}
+
 // the indexed tags of the same model closest to a vector: tag id => similarity (1 - cosine distance)
 function p_ai_nearest_tags(array $vector, $model, $limit)
 {
@@ -450,7 +461,7 @@ SELECT tag_id, 1 - VEC_DISTANCE_COSINE(embedding, VEC_FromText(\''.pwg_db_real_e
 // the indexed tags closest to a tag, the closest first: id, name as it is displayed, similarity
 // (1 - cosine distance) and number of photos. null when the tag has no vector.
 // The two vectors are compared in the database, they never come to PHP
-function p_ai_similar_tags($tag_id, $limit)
+function p_ai_similar_tags($tag_id, $min_score, $limit)
 {
   list($is_indexed) = pwg_db_fetch_row(pwg_query('
 SELECT COUNT(*)
@@ -469,6 +480,7 @@ SELECT t.id, t.name, t.url_name, 1 - VEC_DISTANCE_COSINE(v.embedding, o.embeddin
     JOIN '.P_AI_TAG_VECTORS_TABLE.' AS v ON v.embedding_model = o.embedding_model AND v.tag_id != o.tag_id
     JOIN '.TAGS_TABLE.' AS t ON t.id = v.tag_id
   WHERE o.tag_id = '.(int)$tag_id.'
+  HAVING score >= '.number_format((float)$min_score, 3, '.', '').'
   ORDER BY score DESC
   LIMIT '.(int)$limit.'
 ;');
@@ -589,9 +601,9 @@ function p_ai_choose_tags($mode, array $image_vector, $model, array $candidates)
 {
   global $conf;
 
-  $min_score = (float)($conf['piwigo_ai_tags_min_score'] ?? 0.08);
-  $same_score = (float)($conf['piwigo_ai_tags_same_score'] ?? 0.95);
-  $redundant_score = (float)($conf['piwigo_ai_tags_redundant_score'] ?? 0.88);
+  $min_score = p_ai_conf_score('piwigo_ai_tags_min_score', 0.08);
+  $same_score = p_ai_conf_score('piwigo_ai_tags_same_score', 0.95);
+  $redundant_score = p_ai_conf_score('piwigo_ai_tags_redundant_score', 0.88);
 
   $pool = array();
   foreach (p_ai_nearest_tags($image_vector, $model, P_AI_MAX_TAGS) as $tag_id => $score)

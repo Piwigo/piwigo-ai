@@ -17,5 +17,4 @@ define('P_AI_TAGS_PER_REQUEST', 20000);
 define('P_AI_MAX_TAGS', 5);
 define('P_AI_POLL_LIMIT', 100);
 define('P_AI_STATUS_MAX_CALLS', 20);
-define('P_AI_DUPLICATE_THRESHOLD', 0.95);
 define('P_AI_DUPLICATE_PAIRS', 50);

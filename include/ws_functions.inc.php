@@ -592,7 +592,7 @@ function p_ws_ai_similar_tags($params)
     return new PwgError(401, 'Access Denied');
   }
 
-  $tags = p_ai_similar_tags($params['tag_id'], 10);
+  $tags = p_ai_similar_tags($params['tag_id'], p_ai_conf_score('piwigo_ai_tags_similar_score', 0.85), 10);
 
   return array(
     'indexed' => null !== $tags,
@@ -611,7 +611,7 @@ function p_ws_ai_duplicate_tags($params)
   }
 
   // one pair more than shown tells whether there are others
-  $pairs = p_ai_duplicate_tags(P_AI_DUPLICATE_THRESHOLD, P_AI_DUPLICATE_PAIRS + 1);
+  $pairs = p_ai_duplicate_tags(p_ai_conf_score('piwigo_ai_tags_duplicate_score', 0.95), P_AI_DUPLICATE_PAIRS + 1);
 
   return array(
     'pairs' => array_slice($pairs, 0, P_AI_DUPLICATE_PAIRS),
