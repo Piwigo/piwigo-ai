@@ -63,11 +63,14 @@ if (!$is_valid_account)
   {
     // the setup screen of admin.php needs the plugin css
     add_event_handler('loc_begin_admin_page', 'p_ai_loc_begin_admin_page_load_tw', EVENT_HANDLER_PRIORITY_NEUTRAL, P_AI_PATH.'include/events_admin.inc.php');
+    add_event_handler('loc_end_admin', 'p_ai_loc_end_admin_setup', EVENT_HANDLER_PRIORITY_NEUTRAL, P_AI_PATH.'include/events_admin.inc.php');
     add_event_handler('init', 'p_ai_invalid_account');
     function p_ai_invalid_account()
     {
       global $page;
-      if (!is_webmaster() || 0 === strpos($_GET['page'] ?? '', 'plugin-'.P_AI_ID))
+      // the add photos page tells it in its upload options instead
+      $admin_page = $_GET['page'] ?? '';
+      if (!is_webmaster() || 0 === strpos($admin_page, 'plugin-'.P_AI_ID) || 'photos_add' === $admin_page)
       {
         return;
       }

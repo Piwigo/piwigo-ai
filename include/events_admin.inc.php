@@ -20,6 +20,22 @@ function p_ai_loc_begin_admin_page_load_tw()
   $template->assign('P_AI_REALTIME_TPL', P_AI_REALPATH.'/admin/template/realtime.tpl');
 }
 
+// without an account, the add photos page says where to configure Piwigo AI, in the place of its options
+function p_ai_loc_end_admin_setup()
+{
+  global $page, $template, $conf;
+
+  if ('photos_add' !== ($page['page'] ?? null) || !is_webmaster()) return;
+
+  if ($conf['enable_formats'] && isset($_GET['formats'])) return;
+
+  load_language('plugin.lang', P_AI_PATH);
+
+  $template->assign('P_AI_SETUP_URL', P_AI_ADMIN);
+  $template->set_filename('p_ai_picture_setup', P_AI_PATH.'/admin/template/add_picture_setup.tpl');
+  $template->parse('p_ai_picture_setup');
+}
+
 function p_ai_setprefilter_admins()
 {
   global $template;
