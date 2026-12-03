@@ -1,8 +1,18 @@
 <?php
 if (!defined('PHPWG_ROOT_PATH')) die('Hacking attempt!');
 
-$is_valid_account = p_ai_check_account();
-if (!p_ai_check_db_compatibility() || !$is_valid_account || conf_get_param('piwigo_ai_outdated', false))
+if (!p_ai_check_db_compatibility())
+{
+  return;
+}
+
+if (!p_ai_check_account())
+{
+  include_once(P_AI_PATH . 'admin/setup.php');
+  return;
+}
+
+if (conf_get_param('piwigo_ai_outdated', false))
 {
   return;
 }

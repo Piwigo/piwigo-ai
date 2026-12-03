@@ -282,6 +282,184 @@ function p_ai_add_methods($arr)
 }
 
 /**
+ * `Piwigo AI` : the only methods available while the plugin has no account
+ */
+function p_ai_add_setup_methods($arr)
+{
+  $service = &$arr[0];
+
+  $service->addMethod(
+    'pwg.ai.setup_request',
+    'p_ws_ai_setup_request',
+    array(
+      'email' => array(),
+      'mode' => array(),
+      'pwg_token' => array(),
+    ),
+    'Ask the AI server to send the activation code of a new Piwigo AI account by email',
+    null,
+    array(
+      'hidden' => false,
+      'post_only' => true,
+      'admin_only' => true,
+    )
+  );
+
+  $service->addMethod(
+    'pwg.ai.setup_verify',
+    'p_ws_ai_setup_verify',
+    array(
+      'code' => array(),
+      'pwg_token' => array(),
+    ),
+    'Activate the Piwigo AI account with the code received by email',
+    null,
+    array(
+      'hidden' => false,
+      'post_only' => true,
+      'admin_only' => true,
+    )
+  );
+}
+
+/**
+ * `WS Piwigo AI` : Ask the activation code of a new account
+ */
+function p_ws_ai_setup_request($params)
+{
+  global $user;
+
+  if (get_pwg_token() != $params['pwg_token'])
+  {
+    return new PwgError(403, l10n('Invalid security token'));
+  }
+
+  if (!connected_with_pwg_ui() || !is_webmaster())
+  {
+    return new PwgError(401, 'Access Denied');
+  }
+
+  load_language('plugin.lang', P_AI_PATH);
+
+  $email = trim($params['email']);
+  if (!email_check_format($email))
+  {
+    return new PwgError(WS_ERR_INVALID_PARAM, l10n('This email address is not valid.'));
+  }
+
+  if (!in_array($params['mode'], array('public', 'private'), true))
+  {
+    return new PwgError(WS_ERR_INVALID_PARAM, 'Invalid mode');
+  }
+
+  $response = p_ai_post('/signups', array(
+    'email' => $email,
+    'language' => $user['language'],
+  ));
+
+  if (429 === ($response['status'] ?? null))
+  {
+    return new PwgError(429, l10n('Too many codes were requested. Try again later.'));
+  }
+
+  if (!empty($response['errors']))
+  {
+    return new PwgError(400, p_ai_error_message($response));
+  }
+
+  if (empty($response['signup_id']))
+  {
+    return new PwgError(500, l10n('Invalid response from the Piwigo AI server'));
+  }
+
+  conf_update_param('piwigo_ai_signup', array(
+    'signup_id' => $response['signup_id'],
+    'email' => $email,
+    'mode' => $params['mode'],
+    'expires_at' => time() + (int) ($response['expires_in'] ?? 0),
+  ), true);
+
+  return array('email' => $email);
+}
+
+/**
+ * `WS Piwigo AI` : Activate the account with the code received by email
+ */
+function p_ws_ai_setup_verify($params)
+{
+  global $conf;
+
+  if (get_pwg_token() != $params['pwg_token'])
+  {
+    return new PwgError(403, l10n('Invalid security token'));
+  }
+
+  if (!connected_with_pwg_ui() || !is_webmaster())
+  {
+    return new PwgError(401, 'Access Denied');
+  }
+
+  load_language('plugin.lang', P_AI_PATH);
+
+  if (!preg_match('/^\d{6}$/', $params['code']))
+  {
+    return new PwgError(WS_ERR_INVALID_PARAM, l10n('This code is not correct.'));
+  }
+
+  $signup = p_ai_pending_signup();
+  if (null === $signup)
+  {
+    return new PwgError(410, l10n('This code is no longer valid. Ask for a new one.'));
+  }
+
+  $response = p_ai_post('/signups/'.rawurlencode($signup['signup_id']).'/verify', array(
+    'code' => $params['code'],
+    'origin_hash' => p_ai_origin_hash(),
+  ));
+  $status = $response['status'] ?? null;
+
+  if (410 === $status)
+  {
+    conf_delete_param('piwigo_ai_signup');
+    return new PwgError(410, l10n('This code is no longer valid. Ask for a new one.'));
+  }
+
+  if (422 === $status)
+  {
+    return new PwgError(422, l10n('This code is not correct.'));
+  }
+
+  if (!empty($response['errors']))
+  {
+    return new PwgError(400, p_ai_error_message($response));
+  }
+
+  if (empty($response['account_id']) || empty($response['api_key']))
+  {
+    return new PwgError(500, l10n('Invalid response from the Piwigo AI server'));
+  }
+
+  // set before the ping, which needs the key
+  $conf['piwigo_ai']['account_id'] = $response['account_id'];
+  $conf['piwigo_ai']['api_key'] = $response['api_key'];
+
+  $wants_public = 'public' === $signup['mode'];
+  $conf['piwigo_ai']['is_accessible'] = $wants_public && p_ai_ping();
+
+  conf_update_param('piwigo_ai', $conf['piwigo_ai'], true);
+  conf_delete_param('piwigo_ai_signup');
+
+  // shown by the core on the page opened after the activation
+  $_SESSION['page_infos'][] = l10n('Piwigo AI is activated.');
+  if ($wants_public && !$conf['piwigo_ai']['is_accessible'])
+  {
+    $_SESSION['page_warnings'][] = l10n('The Piwigo AI server cannot reach this Piwigo, it has to stay private.');
+  }
+
+  return true;
+}
+
+/**
  * `WS Piwigo AI` : Endpoint for server ai to callback the result
  */
 function p_ws_ai_callback($params)

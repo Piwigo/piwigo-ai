@@ -141,6 +141,32 @@ function p_ai_check_account()
   return !empty($conf['piwigo_ai']['account_id']) || !empty($conf['piwigo_ai']['api_key']);
 }
 
+// the signup waiting for its activation code, null when there is none or when it has expired
+function p_ai_pending_signup()
+{
+  $signup = safe_unserialize(conf_get_param('piwigo_ai_signup', null));
+  if (!is_array($signup) || empty($signup['signup_id']))
+  {
+    return null;
+  }
+
+  if (($signup['expires_at'] ?? 0) <= time())
+  {
+    conf_delete_param('piwigo_ai_signup');
+    return null;
+  }
+
+  return $signup;
+}
+
+// tells this Piwigo from another one to the AI server, without telling its address
+function p_ai_origin_hash()
+{
+  global $conf;
+
+  return sha1('piwigo_ai'.$conf['secret_key']);
+}
+
 function p_ai_analyze($image, $callback, $options = [])
 {
   $post_data = array(

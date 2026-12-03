@@ -57,14 +57,22 @@ add_event_handler('delete_elements', 'p_ai_delete_elements', EVENT_HANDLER_PRIOR
 $is_valid_account = p_ai_check_account();
 if (!$is_valid_account)
 {
+  add_event_handler('ws_add_methods', 'p_ai_add_setup_methods', EVENT_HANDLER_PRIORITY_NEUTRAL, P_AI_PATH.'include/ws_functions.inc.php');
+
   if (defined('IN_ADMIN'))
   {
+    // the setup screen of admin.php needs the plugin css
+    add_event_handler('loc_begin_admin_page', 'p_ai_loc_begin_admin_page_load_tw', EVENT_HANDLER_PRIORITY_NEUTRAL, P_AI_PATH.'include/events_admin.inc.php');
     add_event_handler('init', 'p_ai_invalid_account');
     function p_ai_invalid_account()
     {
       global $page;
+      if (!is_webmaster() || 0 === strpos($_GET['page'] ?? '', 'plugin-'.P_AI_ID))
+      {
+        return;
+      }
       load_language('plugin.lang', P_AI_PATH);
-      $page['errors'][] = l10n('Piwigo AI is currently in beta. To get access, please submit a request at <a href="%s" target="_blank">this link</a>.', 'https://piwigo.org/contact?type=beta%20testing');
+      $page['warnings'][] = l10n('Piwigo AI needs to be configured before it can be used. <a href="%s">Configure Piwigo AI</a>', P_AI_ADMIN);
     }
   }
   return;

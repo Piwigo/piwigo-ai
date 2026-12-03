@@ -113,6 +113,7 @@ class piwigo_ai_maintain extends PluginMaintain
     conf_delete_param('piwigo_ai_vector_distance');
     conf_delete_param('piwigo_ai_outdated');
     conf_delete_param('piwigo_ai_migrations');
+    conf_delete_param('piwigo_ai_signup');
   }
 
   /**

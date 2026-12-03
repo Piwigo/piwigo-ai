@@ -186,3 +186,17 @@
 .p-ai-duplicate-merged {
   @apply flex items-center gap-1 h-7 shrink-0 px-2 rounded;
 }
+
+.piwigoai .user-list-checkbox .select-checkbox {
+  position: relative;
+  flex-shrink: 0;
+}
+
+.piwigoai .user-list-checkbox .select-checkbox i {
+  left: 50%;
+  top: 50%;
+  margin: 0;
+  line-height: 1;
+  transform: translate(-50%, -50%);
+  animation: none;
+}
