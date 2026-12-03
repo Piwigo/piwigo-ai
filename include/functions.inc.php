@@ -855,18 +855,41 @@ function p_ai_submit_image(array $image_info, array $options)
   return p_ai_send_ticket(pwg_db_insert_id(), $image_info, $options);
 }
 
-// an unsent ticket belongs to the request that claimed it for 10 minutes, so it is never sent twice
-function p_ai_claim_unsent_ticket($id)
+// an unsent ticket belongs to the request that claimed it for $retry_minutes, so it is never sent twice
+function p_ai_claim_unsent_ticket($id, $retry_minutes = 10)
 {
   pwg_query('
 UPDATE '.P_AI_TICKETS_TABLE.'
   SET send_attempt_at = NOW()
   WHERE id = '.(int)$id.'
     AND status = \'unsent\'
-    AND COALESCE(send_attempt_at, created_at) < NOW() - INTERVAL 10 MINUTE
+    AND COALESCE(send_attempt_at, created_at) < NOW() - INTERVAL '.(int)$retry_minutes.' MINUTE
 ;');
 
   return pwg_db_changes() > 0;
+}
+
+// when the usage session ends, while the AI server has refused an analysis for lack of usage: 0 otherwise
+function p_ai_usage_wait_until()
+{
+  $until = (int) conf_get_param('ai_usage_wait_until', 0);
+
+  return $until > time() ? $until : 0;
+}
+
+// the AI server answers 429 with the usage when the usage session is full
+function p_ai_is_usage_refusal(array $response)
+{
+  return 429 === ($response['status'] ?? 0) && isset($response['body']['usage']);
+}
+
+// nothing is sent before the end of the usage session, in 10 minutes when the server does not tell it
+function p_ai_wait_for_usage(array $usage)
+{
+  $resets_at = strtotime($usage['resets_at'] ?? '');
+
+  conf_update_param('ai_usage_wait_until', $resets_at ?: time() + 600, true);
+  conf_update_param('ai_usage_refused_at', time(), true);
 }
 
 function p_ai_send_ticket($id, array $image_info, array $options)
@@ -876,6 +899,11 @@ function p_ai_send_ticket($id, array $image_info, array $options)
   if (p_ai_check_seeded_recently(60, 'ai_backend_down_at'))
   {
     return array('unsent' => l10n('Piwigo AI server unreachable'));
+  }
+
+  if (p_ai_usage_wait_until())
+  {
+    return array('unsent' => l10n('Usage limit reached, the analysis will be sent when the next session starts'));
   }
 
   $abs_root = get_absolute_root_url();
@@ -897,6 +925,12 @@ function p_ai_send_ticket($id, array $image_info, array $options)
   }
 
   $response = p_ai_analyze($img, $callback, $options);
+
+  if (p_ai_is_usage_refusal($response))
+  {
+    p_ai_wait_for_usage($response['body']['usage']);
+    return array('unsent' => l10n('Usage limit reached, the analysis will be sent when the next session starts'));
+  }
 
   if (p_ai_is_temporary_error($response))
   {
@@ -956,22 +990,32 @@ function p_ai_fail_unsent_ticket($id, $message)
   return array('errors' => $message);
 }
 
-function p_ai_send_unsent_tickets($exec_id = null, $limit = 10)
+// a ticket is tried again $retry_minutes after its last attempt: 10 on its own, less when an administrator asks
+function p_ai_send_unsent_tickets($exec_id = null, $limit = 10, $retry_minutes = 10)
 {
-  pwg_query('
+  // while the usage limit is being reached, an old unsent ticket waits for its turn, not for the server
+  if (!p_ai_check_seeded_recently(86400, 'ai_usage_refused_at'))
+  {
+    pwg_query('
 UPDATE '.P_AI_TICKETS_TABLE.'
   SET status = \'failed\'
     , failed_message = \'Piwigo AI server unreachable\'
   WHERE status = \'unsent\'
     AND created_at < NOW() - INTERVAL 24 HOUR
 ;');
+  }
+
+  if (p_ai_usage_wait_until())
+  {
+    return 0;
+  }
 
   $query = '
 SELECT id, image_id, options
   FROM '.P_AI_TICKETS_TABLE.'
   WHERE status = \'unsent\'
     AND type = \'analysis\'
-    AND COALESCE(send_attempt_at, created_at) < NOW() - INTERVAL 10 MINUTE
+    AND COALESCE(send_attempt_at, created_at) < NOW() - INTERVAL '.(int)$retry_minutes.' MINUTE
   ORDER BY id
   LIMIT '.(int)$limit.'
 ;';
@@ -980,7 +1024,7 @@ SELECT id, image_id, options
   $count = 0;
   foreach ($tickets as $ticket)
   {
-    if (!p_ai_claim_unsent_ticket($ticket['id']))
+    if (!p_ai_claim_unsent_ticket($ticket['id'], $retry_minutes))
     {
       continue;
     }
@@ -1502,6 +1546,10 @@ function p_ai_check_tickets()
   // debounce the burst of requests a single page view fires (page + its ajax)
   if (p_ai_check_seeded_recently()) return;
 
+  // where Piwigo cannot call itself, only an administration page starts the worker, with its script:
+  // the other requests leave it the turn
+  if (!defined('IN_ADMIN') && p_ai_check_seeded_recently(3600, 'ai_check_worker_failed_at')) return;
+
   $has_tickets = false;
   if (empty($conf['piwigo_ai']['is_accessible']))
   {
@@ -1561,6 +1609,11 @@ SELECT id
 // a ticket not sent yet, whose last attempt is older than 10 minutes: time to try again
 function p_ai_has_ticket_to_send()
 {
+  if (p_ai_usage_wait_until())
+  {
+    return false;
+  }
+
   $query = '
 SELECT id
   FROM '.P_AI_TICKETS_TABLE.'
@@ -1616,6 +1669,11 @@ function p_ai_fire_check_worker($exec_id, $iteration)
   ];
   $is_send = p_ai_fire_and_forget($url, $data);
 
+  if (!$is_send)
+  {
+    conf_update_param('ai_check_worker_failed_at', time(), true);
+  }
+
   if (!$is_send && defined('IN_ADMIN'))
   {
     // fallback if p_ai_fire_and_forget failed
@@ -1632,8 +1690,11 @@ function p_ai_fire_check_worker($exec_id, $iteration)
   }
   else if (!$is_send)
   {
-    // can't continue the chain: release the lock
+    // can't continue the chain: release the lock, and give the turn back to the next administration page
     pwg_unique_exec_ends('ai_check_tickets');
+    conf_update_param('ai_check_tickets_last_seed', 0, true);
+    conf_update_param('ai_check_tickets_last_unsent', 0, true);
+    conf_update_param('ai_check_tickets_last_fallback', 0, true);
   }
 
   return $is_send;

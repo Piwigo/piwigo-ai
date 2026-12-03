@@ -58,6 +58,20 @@ SELECT count(DISTINCT t.image_id)
   ];
 }
 
+// the analyses kept in Piwigo until the AI server takes them
+function p_ai_count_unsent_analyses()
+{
+  $query = '
+SELECT count(*)
+  FROM `'.P_AI_TICKETS_TABLE.'`
+  WHERE status = \'unsent\'
+    AND type = \'analysis\'
+;';
+  list($count) = pwg_db_fetch_row(pwg_query($query));
+
+  return (int) $count;
+}
+
 function p_ai_get_image_analysis_state($image_id)
 {
   $query = '

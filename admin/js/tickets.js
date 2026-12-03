@@ -66,7 +66,12 @@ function force_check_tickets() {
     success: function(res) {
       icon.removeClass('icon-spin animate-spin');
       if (res.stat === 'ok') {
-        pwgToaster({ text: p_ai_str_tickets_processed.replace('%d', res.result.processed), icon: 'success' });
+        let text = p_ai_str_tickets_processed.replace('%d', res.result.processed);
+        if (res.result.usage_wait_until) {
+          const time = new Date(res.result.usage_wait_until * 1000).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+          text += '. ' + p_ai_str_usage_wait.replace('%s', time);
+        }
+        pwgToaster({ text: text, icon: 'success' });
         load_tickets();
       }
     },

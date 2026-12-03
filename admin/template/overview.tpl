@@ -11,7 +11,11 @@ const p_ai_str_index_one_tag = "{'Index 1 tag'|translate|escape:javascript}";
 const p_ai_str_all_tags_indexed = "{'All tags are indexed'|translate|escape:javascript}";
 const p_ai_str_indexation_in_progress = "{'Indexation in progress…'|translate|escape:javascript}";
 const p_ai_str_indexation_started = "{'The tags indexation has started.'|translate|escape:javascript}";
+const p_ai_str_usage_resets_at = "{'Resets at %s'|translate|escape:javascript}";
+const p_ai_str_usage_one_waiting = "{'%d photo waiting to be sent'|translate|escape:javascript}";
+const p_ai_str_usage_waiting = "{'%d photos waiting to be sent'|translate|escape:javascript}";
 let p_ai_tags_state = {$P_AI_TAGS_STATE};
+const p_ai_usage = {$P_AI_USAGE};
 const str_success = "{'Success'|translate|escape:javascript}"
 {/footer_script}
 
@@ -30,10 +34,15 @@ const str_success = "{'Success'|translate|escape:javascript}"
         <span class="text-xs ml-2">{'Get more'|translate} →</span>
       </a>
 
-      <div class="p-ai-card flex items-center gap-3 py-2! w-1/2">
-        <span class="font-bold text-xs">{'Usage'|translate} <span class="icon-help-circled tiptip cursor-help" title="{'Session usage limits how many photos can be sent to the AI in a 4-hour window. This is separate from credits: credits are consumed per analysis, while the session limit prevents overloading the server with large batch requests.'|translate}"></span></span>
-        <div class="p-ai-bar flex-1"><div class="p-ai-bar-fill bg-[#F4AB4F]!" style="width: 0%"></div></div>
-        <span class="p-ai-muted text-xs">UNLIMITED</span>
+      <div class="p-ai-card flex items-center py-2! w-1/2">
+        <div class="flex-1">
+          <div class="flex items-center gap-3">
+            <span class="font-bold text-xs">{'Usage'|translate} <span class="icon-help-circled tiptip cursor-help" title="{'Session usage limits how many photos can be sent to the AI in a 4-hour window. This is separate from credits: credits are consumed per analysis, while the session limit prevents overloading the server with large batch requests.'|translate}"></span></span>
+            <div class="p-ai-bar flex-1"><div id="p-ai-usage-bar" class="p-ai-bar-fill bg-[#F4AB4F]!" style="width: 0%"></div></div>
+            <span class="p-ai-muted text-xs"><span id="p-ai-usage-percent">0</span>%</span>
+          </div>
+          <div id="p-ai-usage-message" class="p-ai-muted text-xs text-start mt-1" style="display: none;"></div>
+        </div>
       </div>
 
       <div class="p-ai-pill p-ai-pill-coverage">

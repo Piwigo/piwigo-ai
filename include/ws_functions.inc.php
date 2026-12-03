@@ -631,11 +631,10 @@ function p_ws_ai_check_tickets($params)
     }
   }
 
-  $count = 0;
-  if (!$params['force'])
-  {
-    $count += p_ai_send_unsent_tickets($params['exec_id']);
-  }
+  // asked by an administrator, the photos kept for later are tried now, not 10 minutes after their last attempt
+  $count = $params['force']
+    ? p_ai_send_unsent_tickets(null, 10, 1)
+    : p_ai_send_unsent_tickets($params['exec_id']);
 
   foreach (p_ai_get_pending_tags_indexations() as $indexation_id)
   {
@@ -719,7 +718,10 @@ function p_ai_check_tickets_next($params, $count)
     pwg_unique_exec_ends('ai_check_tickets');
   }
 
-  return array('processed' => $count);
+  return array(
+    'processed' => $count,
+    'usage_wait_until' => p_ai_usage_wait_until() ?: null,
+  );
 }
 
 /**

@@ -1,5 +1,6 @@
 $(function() {
   load_recent_tickets();
+  render_usage(p_ai_usage);
 
   if ($('#p-ai-indexation').length) {
     render_tags_state(p_ai_tags_state);
@@ -15,6 +16,21 @@ $(function() {
     });
   }
 });
+
+function render_usage(usage) {
+  $('#p-ai-usage-bar').css('width', usage.percent + '%');
+  $('#p-ai-usage-percent').text(usage.percent);
+
+  const parts = [];
+  if (usage.resets_at) {
+    const time = new Date(usage.resets_at * 1000).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    parts.push(p_ai_str_usage_resets_at.replace('%s', time));
+  }
+  if (usage.waiting > 0) {
+    parts.push((usage.waiting === 1 ? p_ai_str_usage_one_waiting : p_ai_str_usage_waiting).replace('%d', usage.waiting));
+  }
+  $('#p-ai-usage-message').text(parts.join(' · ')).toggle(parts.length > 0);
+}
 
 function render_tags_state(state) {
   p_ai_tags_state = state;
