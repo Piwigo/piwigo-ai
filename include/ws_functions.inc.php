@@ -559,14 +559,14 @@ function p_ws_ai_config($params)
   }
   if (isset($params['tags_mode']))
   {
-    if (!in_array($params['tags_mode'], array('open', 'smart', 'closed'), true))
+    if (!in_array($params['tags_mode'], array('smart', 'closed'), true))
     {
       return new PwgError(WS_ERR_INVALID_PARAM, 'Invalid tags mode');
     }
     $tags_state = p_ai_get_tags_indexation_state();
-    if ('open' !== $params['tags_mode'] && 0 === $tags_state['indexed'])
+    if ('closed' === $params['tags_mode'] && 0 === $tags_state['indexed'])
     {
-      return new PwgError(400, l10n('Index your tags first, from the overview: the smart and closed modes choose among the indexed tags.'));
+      return new PwgError(400, l10n('Index your tags first, from the overview: the closed mode only chooses among the indexed tags.'));
     }
     $new_conf['tags_mode'] = $params['tags_mode'];
   }

@@ -12,7 +12,7 @@ class piwigo_ai_maintain extends PluginMaintain
     'account_id' => null,
     'api_key' => null,
     'display_ai_description' => false,
-    'tags_mode' => 'open',
+    'tags_mode' => 'smart',
   );
 
   function __construct($plugin_id)

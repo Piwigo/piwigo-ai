@@ -60,25 +60,21 @@ const p_ai_str_mode_private = "{'private'|translate|escape:javascript}";
 
     <div class="mt-4">
       <p class="font-bold">{'Association mode'|translate}</p>
-      {assign var=p_ai_smart_available value=$P_AI_TAGS_STATE.indexed > 0}
-      {assign var=p_ai_tags_mode value=$P_AI_CONFIG.tags_mode|default:'open'}
-      {if !$p_ai_smart_available}{assign var=p_ai_tags_mode value='open'}{/if}
+      {assign var=p_ai_closed_available value=$P_AI_TAGS_STATE.indexed > 0}
+      {assign var=p_ai_tags_mode value='smart'}
+      {if $p_ai_closed_available && $P_AI_CONFIG.tags_mode|default:'smart' == 'closed'}{assign var=p_ai_tags_mode value='closed'}{/if}
       <div class="flex flex-col gap-2 mt-2">
-        <div class="user-list-checkbox p-ai-tags-mode flex items-center gap-2 cursor-pointer" data-value="open"{if $p_ai_tags_mode == 'open'} data-selected="1"{/if}>
-          <span class="select-checkbox"></span>
-          <span class="user-list-checkbox-label"><span class="font-bold">{'Open'|translate}</span> <span class="text-xs italic">{'the AI creates its own tags.'|translate}</span></span>
-        </div>
-        <div class="user-list-checkbox p-ai-tags-mode flex items-center gap-2 cursor-pointer{if !$p_ai_smart_available} opacity-50 pointer-events-none{/if}" data-value="smart"{if $p_ai_tags_mode == 'smart'} data-selected="1"{/if}>
-          <span class="select-checkbox"></span>
+        <div class="user-list-checkbox p-ai-tags-mode flex items-center gap-2 cursor-pointer" data-value="smart"{if $p_ai_tags_mode == 'smart'} data-selected="1"{/if}>
+          <span class="select-checkbox"><i class="icon-ok"></i></span>
           <span class="user-list-checkbox-label"><span class="font-bold">{'Smart'|translate}</span> <span class="text-xs italic">{'the AI prefers the indexed tags of the gallery, and creates a tag only when it fits the photo better.'|translate}</span></span>
         </div>
-        <div class="user-list-checkbox p-ai-tags-mode flex items-center gap-2 cursor-pointer{if !$p_ai_smart_available} opacity-50 pointer-events-none{/if}" data-value="closed"{if $p_ai_tags_mode == 'closed'} data-selected="1"{/if}>
-          <span class="select-checkbox"></span>
+        <div class="user-list-checkbox p-ai-tags-mode flex items-center gap-2 cursor-pointer{if !$p_ai_closed_available} opacity-50 pointer-events-none{/if}" data-value="closed"{if $p_ai_tags_mode == 'closed'} data-selected="1"{/if}>
+          <span class="select-checkbox"><i class="icon-ok"></i></span>
           <span class="user-list-checkbox-label"><span class="font-bold">{'Closed'|translate}</span> <span class="text-xs italic">{'the AI only uses the indexed tags of the gallery, it never creates one.'|translate}</span></span>
         </div>
       </div>
       {if $P_AI_TAGS_STATE.indexed == 0}
-      <div class="badge-unsaved inline-block mt-3 ml-6 text-xs"><i class="icon-attention"></i>{'Index your tags first, from the overview: the smart and closed modes choose among the indexed tags.'|translate}</div>
+      <div class="badge-unsaved inline-block mt-3 ml-6 text-xs"><i class="icon-attention"></i>{'Index your tags first, from the overview: the closed mode only chooses among the indexed tags.'|translate}</div>
       {elseif $P_AI_TAGS_STATE.to_index > 0}
       <div class="badge-unsaved inline-block mt-3 ml-6 text-xs"><i class="icon-attention"></i>{'%d tags of the gallery are not indexed: they cannot be chosen until they are indexed, from the Piwigo AI overview.'|translate:$P_AI_TAGS_STATE.to_index}</div>
       {/if}

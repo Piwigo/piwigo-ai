@@ -1457,14 +1457,13 @@ function p_ai_db_refused_message()
   );
 }
 
-// the mode in use: open unless the conf says smart or closed
+// the mode in use: smart unless the conf says closed. The open mode is no longer offered:
+// a conf that still says open is read as smart
 function p_ai_tags_mode()
 {
   global $conf;
 
-  $mode = $conf['piwigo_ai']['tags_mode'] ?? 'open';
-
-  return in_array($mode, array('smart', 'closed'), true) ? $mode : 'open';
+  return 'closed' === ($conf['piwigo_ai']['tags_mode'] ?? null) ? 'closed' : 'smart';
 }
 
 // the tags the smart and closed modes cannot choose yet
