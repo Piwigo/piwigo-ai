@@ -53,7 +53,7 @@ const str_success = "{'Success'|translate|escape:javascript}"
 
     </div>
 
-    <div class="grid grid-cols-[5fr_3fr] gap-10 items-start">
+    <div class="grid grid-cols-[5fr_3fr] gap-5 items-start">
 
       <div class="flex flex-col gap-5">
 

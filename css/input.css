@@ -93,7 +93,7 @@
 }
 
 .p-ai-row {
-  @apply bg-[#FAFAFA] dark:bg-[#333] rounded shadow-sm px-3 py-2;
+  @apply bg-[#FAFAFA] dark:bg-[#333] rounded shadow-sm px-2 py-1;
 }
 
 .p-ai-tag-action {
@@ -175,16 +175,33 @@
   margin-left: 6px;
 }
 
+.p-ai-duplicate-table {
+  @apply grid grid-cols-[1fr_16px_1fr_auto_auto_auto_auto] gap-x-2 gap-y-1.5 max-h-[45vh] overflow-y-auto;
+}
+
 .p-ai-duplicate-row {
-  @apply grid grid-cols-[1fr_16px_1fr_40px_auto_auto_auto] items-center gap-2 h-7 shrink-0;
+  @apply grid grid-cols-subgrid col-span-full items-center h-9;
+}
+
+.p-ai-duplicate-head {
+  @apply sticky top-0 z-10 h-7 bg-white dark:bg-[#444] text-xs font-bold;
+}
+
+.p-ai-tag {
+  @apply rounded-[18px] bg-[#fafafa] px-[15px] py-[5px] dark:bg-[#333] dark:text-[#aaa];
+  box-shadow: 0px 2px 1px #00000024;
 }
 
 .p-ai-duplicate-merge {
   @apply bg-[#F7C388] text-[#3C3C3C];
 }
 
+.p-ai-duplicate-dismiss {
+  @apply bg-transparent dark:bg-transparent font-bold hover:text-gray-900 dark:hover:text-white;
+}
+
 .p-ai-duplicate-merged {
-  @apply flex items-center gap-1 h-7 shrink-0 px-2 rounded;
+  @apply col-span-full flex items-center gap-1 h-7 px-2 rounded;
 }
 
 .piwigoai .user-list-checkbox .select-checkbox {

@@ -32,9 +32,9 @@ const p_ai_str_duplicates_merged = "{'The tag “%s1” has been merged into “
 {* the pairs of duplicate tags: the script shows the loader, the message or the rows *}
 <template id="p_ai_duplicate_row">
   <div class="p-ai-duplicate-row">
-    <span class="p-ai-duplicate-from truncate"><span class="p-ai-duplicate-name font-bold"></span><span class="p-ai-duplicate-counter p-ai-muted"></span></span>
+    <span class="p-ai-duplicate-from flex min-w-0"><span class="p-ai-tag inline-flex items-center gap-1 min-w-0"><span class="p-ai-duplicate-name truncate"></span><span class="p-ai-duplicate-counter p-ai-muted shrink-0"></span></span></span>
     <span class="p-ai-muted icon-ai-merge"></span>
-    <span class="p-ai-duplicate-to truncate"><span class="p-ai-duplicate-name font-bold"></span><span class="p-ai-duplicate-counter p-ai-muted"></span></span>
+    <span class="p-ai-duplicate-to flex min-w-0"><span class="p-ai-tag inline-flex items-center gap-1 min-w-0"><span class="p-ai-duplicate-name truncate"></span><span class="p-ai-duplicate-counter p-ai-muted shrink-0"></span></span></span>
     <span class="p-ai-duplicate-score text-right"></span>
     <span class="p-ai-duplicate-swap p-ai-line-actions cursor-pointer icon-exchange" title="{'Swap the tag to keep and the tag to remove'|translate}"></span>
     <span class="p-ai-duplicate-merge p-ai-line-actions cursor-pointer icon-ai-merge" title="{'The photos of the first tag get the second tag, then the first tag is deleted'|translate}">{'Merge'|translate}</span>
@@ -56,14 +56,23 @@ const p_ai_str_duplicates_merged = "{'The tag “%s1” has been merged into “
     <div class="modal-title-header">
       <p>{'Duplicate tags'|translate}</p>
     </div>
+    <div class="p-ai-muted text-xs text-center mb-3" id="p_ai_duplicates_description">{'Each pair goes from the tag to remove to the tag to keep.'|translate}</div>
 
     <div class="modal-body">
       <p id="p_ai_duplicates_loading" style="text-align: center; padding: 16px 0;"><i class="icon-spin6 animate-spin"></i> {'Searching for duplicate tags…'|translate}</p>
       <p id="p_ai_duplicates_message" style="text-align: center; padding: 16px 0;"></p>
 
       <div id="p_ai_duplicates_list" class="flex flex-col gap-1.5 text-[13px] text-start">
-        <p class="p-ai-muted text-xs">{'Each pair goes from the tag to remove to the tag to keep.'|translate}</p>
-        <div id="p_ai_duplicates_rows" class="flex flex-col gap-1.5 max-h-[45vh] overflow-y-auto"></div>
+        <div id="p_ai_duplicates_table" class="p-ai-duplicate-table">
+          <div class="p-ai-duplicate-row p-ai-duplicate-head p-ai-muted">
+            <span>{'Duplicate'|translate}</span>
+            <span></span>
+            <span>{'Main tag'|translate}</span>
+            <span class="text-right">{'Similarity'|translate}</span>
+            <span class="col-span-3">{'Action'|translate}</span>
+          </div>
+          <div id="p_ai_duplicates_rows" class="contents"></div>
+        </div>
         <p id="p_ai_duplicates_more" class="p-ai-muted text-xs" style="display: none;">{'Only the %d closest pairs are shown. Close and reopen this window to see the next ones.'|translate:$smarty.const.P_AI_DUPLICATE_PAIRS}</p>
       </div>
     </div>

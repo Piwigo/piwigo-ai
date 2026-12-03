@@ -351,13 +351,13 @@ $(function() {
   function show(part, message) {
     $('#p_ai_duplicates_loading').toggle(part === 'loading');
     $('#p_ai_duplicates_message').text(message || '').toggle(part === 'message');
-    $('#p_ai_duplicates_list').toggle(part === 'list');
+    $('#p_ai_duplicates_list, #p_ai_duplicates_description').toggle(part === 'list');
   }
 
   // names are set as text, never as HTML
   function fill_tag(cell, tag) {
     cell.find('.p-ai-duplicate-name').text(tag.name);
-    cell.find('.p-ai-duplicate-counter').text(' (' + tag.counter + ')');
+    cell.find('.p-ai-duplicate-counter').text('(' + tag.counter + ')');
   }
 
   // the rows come from the template of admin/template/tags.tpl
@@ -376,7 +376,8 @@ $(function() {
     }
 
     const rows = $('#p_ai_duplicates_rows');
-    const scroll = rows.scrollTop();
+    const table = $('#p_ai_duplicates_table');
+    const scroll = table.scrollTop();
     rows.empty();
 
     pairs.forEach(function(pair, index) {
@@ -403,7 +404,7 @@ $(function() {
     });
 
     show('list');
-    rows.scrollTop(scroll);
+    table.scrollTop(scroll);
   }
 
   function pair_of(element) {
