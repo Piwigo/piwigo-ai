@@ -65,6 +65,8 @@ Coming..
 - **Overview**: the credits, the usage, the part of the gallery covered, the analyzed photos and the indexed tags, and the last analyses.
 - **Configuration**: the general settings, the tags mode, and the state of the AI server (online or not, analysis available or not, public or private mode).
 - **Tickets**: every request sent to the AI server, with its state.
+- **Credits**: the credits left. During the open beta, every account is brought back to 1000 credits every day, and a button leads to the form below to ask for more.
+- **Bug and feedback**: a form to report a bug, give a feedback or ask for credits. Once a message is sent, the page says so instead of the form for 15 minutes.
 
 ### Live updates
 The pages follow what changes on the server by polling: every 5 seconds while something is awaited, every 30 seconds otherwise, never while the tab is hidden, and not after 5 minutes without mouse or keyboard. No WebSocket and no process to run: it works on shared hosting.

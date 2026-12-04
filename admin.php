@@ -29,6 +29,7 @@ $tabsheet->add('overview', '<span class="icon-television"></span>'.l10n('Overvie
 $tabsheet->add('tickets', '<span class="icon-tasks"></span>'.l10n('Tickets'), P_AI_ADMIN . '-tickets');
 $tabsheet->add('credits', '<span class="icon-ai-token"></span>'.l10n('Credits'), P_AI_ADMIN . '-credits');
 $tabsheet->add('config', '<span class="icon-cog"></span>'.l10n('Configuration'), P_AI_ADMIN . '-config');
+$tabsheet->add('feedback', '<span class="icon-chat"></span>'.l10n('Bug and feedback'), P_AI_ADMIN . '-feedback');
 $tabsheet->select($page['tab']);
 $tabsheet->assign();
 

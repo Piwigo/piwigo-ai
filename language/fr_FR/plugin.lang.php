@@ -203,3 +203,17 @@ $lang['Only the %d closest pairs are shown. Close and reopen this window to see 
 $lang['Piwigo AI only analyses images'] = 'Piwigo AI n\'analyse que les images';
 $lang['%d file was not sent: Piwigo AI only analyses images'] = '%d fichier n\'a pas été envoyé : Piwigo AI n\'analyse que les images';
 $lang['%d files were not sent: Piwigo AI only analyses images'] = '%d fichiers n\'ont pas été envoyés : Piwigo AI n\'analyse que les images';
+$lang['Bug and feedback'] = 'Bug et feedback';
+$lang['Subject'] = 'Objet';
+$lang['Report a bug'] = 'Signaler un bug';
+$lang['Give feedback'] = 'Faire un retour';
+$lang['Request credits'] = 'Demander des crédits';
+$lang['Other'] = 'Autre';
+$lang['Message'] = 'Message';
+$lang['Send'] = 'Envoyer';
+$lang['Your message has been sent. Thank you!'] = 'Votre message a bien été envoyé. Merci !';
+$lang['You can send another message from %s.'] = 'Vous pourrez envoyer un autre message à partir de %s.';
+$lang['You have already sent a message recently. Please try again later.'] = 'Vous avez déjà envoyé un message récemment. Réessayez plus tard.';
+$lang['During the open beta, every account is brought back to %d credits every day.'] = 'Pendant l\'open beta, chaque compte est remis à %d crédits tous les jours.';
+$lang['Need more? Ask us with the "Bug and feedback" form.'] = 'Il vous en faut plus ? Demandez-les-nous avec le formulaire « Bug et feedback ».';
+$lang['Hello, I would like more credits to keep testing Piwigo AI, please.'] = 'Bonjour, j\'aimerais avoir plus de crédits pour continuer à tester Piwigo AI, s\'il vous plaît.';

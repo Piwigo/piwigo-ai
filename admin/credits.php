@@ -21,6 +21,8 @@ $result = p_ai_refresh_credits();
 
 $template->assign(array(
   'P_AI_CREDITS'=> $result['credits'] ?? null,
+  'P_AI_BETA_DAILY_CREDITS' => P_AI_BETA_DAILY_CREDITS,
+  'P_AI_CREDITS_REQUEST_URL' => P_AI_ADMIN . '-feedback&subject=credits',
 ));
 
 if (!isset($result['credits']))

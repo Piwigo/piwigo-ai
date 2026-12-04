@@ -294,6 +294,23 @@ function p_ai_add_methods($arr)
     )
   );
 
+  $service->addMethod(
+    'pwg.ai.feedback',
+    'p_ws_ai_feedback',
+    array(
+      'subject' => array(),
+      'message' => array(),
+      'pwg_token' => array(),
+    ),
+    'Send a bug report, a feedback or a request for credits to the Piwigo AI team.',
+    null,
+    array(
+      'hidden' => true,
+      'post_only' => true,
+      'admin_only' => true,
+    )
+  );
+
 }
 
 /**
@@ -1120,6 +1137,48 @@ function p_ws_ai_refresh_credits($params)
   }
 
   return 'Credits checked';
+}
+
+/**
+ * `WS Piwigo AI` : Send a message to the Piwigo AI team, from the Bug and feedback page
+ */
+function p_ws_ai_feedback($params)
+{
+  if (get_pwg_token() != $params['pwg_token'])
+  {
+    return new PwgError(403, l10n('Invalid security token'));
+  }
+
+  if (!connected_with_pwg_ui())
+  {
+    return new PwgError(401, 'Access Denied');
+  }
+
+  // piwigo applies addslashes() to every param
+  $message = trim(stripslashes($params['message']));
+  if ('' === $message)
+  {
+    return new PwgError(400, 'Empty message');
+  }
+
+  $response = p_ai_post('/feedback', array(
+    'subject' => stripslashes($params['subject']),
+    'message' => $message,
+  ));
+
+  if (isset($response['errors']))
+  {
+    if (429 === ($response['status'] ?? null))
+    {
+      return new PwgError(429, l10n('You have already sent a message recently. Please try again later.'));
+    }
+
+    return new PwgError(400, p_ai_error_message($response));
+  }
+
+  conf_update_param('piwigo_ai_feedback_sent_at', time(), true);
+
+  return array('next_at' => time() + P_AI_FEEDBACK_WAIT);
 }
 
 /**

@@ -19,5 +19,7 @@ define('P_AI_POLL_LIMIT', 100);
 define('P_AI_STATUS_MAX_CALLS', 20);
 define('P_AI_DUPLICATE_PAIRS', 50);
 define('P_AI_CREDITS_MAX_AGE', 900);
+define('P_AI_FEEDBACK_WAIT', 900);
+define('P_AI_BETA_DAILY_CREDITS', 1000);
 define('P_AI_IMAGE_TYPES', array('jpg', 'jpeg', 'png', 'webp'));
 define('P_AI_REPRESENTATIVE_TYPES', array('tif', 'tiff', 'heic', 'psd', 'eps'));

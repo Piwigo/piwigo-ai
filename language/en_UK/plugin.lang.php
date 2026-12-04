@@ -203,3 +203,17 @@ $lang['Only the %d closest pairs are shown. Close and reopen this window to see 
 $lang['Piwigo AI only analyses images'] = 'Piwigo AI only analyses images';
 $lang['%d file was not sent: Piwigo AI only analyses images'] = '%d file was not sent: Piwigo AI only analyses images';
 $lang['%d files were not sent: Piwigo AI only analyses images'] = '%d files were not sent: Piwigo AI only analyses images';
+$lang['Bug and feedback'] = 'Bug and feedback';
+$lang['Subject'] = 'Subject';
+$lang['Report a bug'] = 'Report a bug';
+$lang['Give feedback'] = 'Give feedback';
+$lang['Request credits'] = 'Request credits';
+$lang['Other'] = 'Other';
+$lang['Message'] = 'Message';
+$lang['Send'] = 'Send';
+$lang['Your message has been sent. Thank you!'] = 'Your message has been sent. Thank you!';
+$lang['You can send another message from %s.'] = 'You can send another message from %s.';
+$lang['You have already sent a message recently. Please try again later.'] = 'You have already sent a message recently. Please try again later.';
+$lang['During the open beta, every account is brought back to %d credits every day.'] = 'During the open beta, every account is brought back to %d credits every day.';
+$lang['Need more? Ask us with the "Bug and feedback" form.'] = 'Need more? Ask us with the "Bug and feedback" form.';
+$lang['Hello, I would like more credits to keep testing Piwigo AI, please.'] = 'Hello, I would like more credits to keep testing Piwigo AI, please.';

@@ -26,8 +26,10 @@
         <span class="font-bold text-sm p-1.25 dark:text-[#c1c1c1]">{'Buy credits'|translate}</span>
       </p>
 
-      <div class="mt-5">
-        <p>Free credits in beta, Thanks to plg.</p>
+      <div class="mt-5 max-w-105 flex flex-col items-start gap-3">
+        <p>{'During the open beta, every account is brought back to %d credits every day.'|translate:$P_AI_BETA_DAILY_CREDITS}</p>
+        <p>{'Need more? Ask us with the "Bug and feedback" form.'|translate}</p>
+        <a class="buttonLike ml-0!" href="{$P_AI_CREDITS_REQUEST_URL|escape:html}"><i class="icon-chat"></i> {'Request credits'|translate}</a>
       </div>
     </div>
   </div>

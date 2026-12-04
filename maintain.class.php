@@ -115,6 +115,7 @@ class piwigo_ai_maintain extends PluginMaintain
     conf_delete_param('piwigo_ai_migrations');
     conf_delete_param('piwigo_ai_signup');
     conf_delete_param('piwigo_ai_credits');
+    conf_delete_param('piwigo_ai_feedback_sent_at');
     conf_delete_param('ai_usage_wait_until');
     conf_delete_param('ai_usage_refused_at');
     conf_delete_param('ai_check_worker_failed_at');
