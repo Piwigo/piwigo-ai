@@ -7,6 +7,7 @@ let file_upload = [];
 let last_nb_files = 0;
 let p_ai_upload_errors = {};
 let p_ai_upload_unsent = 0;
+let p_ai_upload_sent = 0;
 
 const p_ai_infos = $('#p_ai_infos');
 const p_ai_upload = $('#togglePwgAiMode');
@@ -75,13 +76,13 @@ $(function() {
       }, -1);
 
       up.bind('FilesAdded', function(up, files) {
-        last_nb_files = p_uploader.files.length ?? 0;
-        reset_p_ai_infos(p_uploader.files.length ?? 0);
+        last_nb_files = p_ai_nb_analysed_files();
+        reset_p_ai_infos(last_nb_files);
       });
 
       up.bind('FilesRemoved', function(up, files) {
-        last_nb_files = p_uploader.files.length ?? 0;
-        reset_p_ai_infos(p_uploader.files.length ?? 0);
+        last_nb_files = p_ai_nb_analysed_files();
+        reset_p_ai_infos(last_nb_files);
       });
 
       up.bind('StateChanged', function(up) {
@@ -89,6 +90,7 @@ $(function() {
           p_ai_infos.hide();
           p_ai_upload_errors = {};
           p_ai_upload_unsent = 0;
+          p_ai_upload_sent = 0;
         }
       });
 
@@ -100,6 +102,9 @@ $(function() {
         }
         if (p_ai_response_header(info.responseHeaders, 'X-Piwigo-AI-Unsent') !== null) {
           p_ai_upload_unsent++;
+        }
+        if (p_ai_response_header(info.responseHeaders, 'X-Piwigo-AI-Sent') !== null) {
+          p_ai_upload_sent++;
         }
       });
 
@@ -142,13 +147,26 @@ function p_ai_upload_cost() {
   return p_ai_analysis_cost(p_ai_upload_options);
 }
 
+// before the upload only the name is known: a file is analysed when its extension is one Piwigo AI takes
+function p_ai_is_analysed(name) {
+  const ext = name.includes('.') ? name.split('.').pop().toLowerCase() : '';
+
+  return p_ai_analysed_types.includes(ext);
+}
+
+function p_ai_nb_analysed_files() {
+  return p_uploader.files.filter(function(file) {
+    return p_ai_is_analysed(file.name);
+  }).length;
+}
+
 function p_ai_show_files_cost() {
   const cost = p_ai_upload_cost();
 
   $('ul.plupload_filelist li[id]').each(function() {
     const file = $(this);
     file.find('.p-ai-file-cost').remove();
-    if (cost > 0) {
+    if (cost > 0 && p_ai_is_analysed(p_uploader.getFile(this.id).name)) {
       file.find('.plupload_clearer').before(
         '<div class="p-ai-file-cost"><i class="icon-robot-head"></i>' + cost + ' <i class="icon-ai-token"></i></div>'
       );
@@ -175,14 +193,27 @@ function p_ai_show_upload_report() {
     $('.errors').show();
   });
 
-  if (p_ai_upload_unsent > 0) {
-    const text = sprintf(p_ai_upload_unsent === 1 ? str_p_ai_unsent_one : str_p_ai_unsent_many, p_ai_upload_unsent);
-    if (!$('.infos ul').length) {
-      $('.infos').append('<ul></ul>');
-    }
-    $('.infos ul').last().append($('<li>').text(text).prepend('<i class="eiw-icon icon-clock"></i>'));
-    $('.infos').show();
+  if (p_ai_upload_sent > 0) {
+    p_ai_show_upload_info(
+      sprintf(p_ai_upload_sent === 1 ? str_p_ai_sent_one : str_p_ai_sent_many, p_ai_upload_sent),
+      'icon-ok-circled'
+    );
   }
+
+  if (p_ai_upload_unsent > 0) {
+    p_ai_show_upload_info(
+      sprintf(p_ai_upload_unsent === 1 ? str_p_ai_unsent_one : str_p_ai_unsent_many, p_ai_upload_unsent),
+      'icon-clock'
+    );
+  }
+}
+
+function p_ai_show_upload_info(text, icon) {
+  if (!$('.infos ul').length) {
+    $('.infos').append('<ul></ul>');
+  }
+  $('.infos ul').last().append($('<li>').text(text).prepend('<i class="eiw-icon ' + icon + '"></i>'));
+  $('.infos').show();
 }
 
 function is_ai_checked() {

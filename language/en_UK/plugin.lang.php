@@ -200,3 +200,6 @@ $lang['Action'] = 'Action';
 $lang['Not a duplicate: remove this pair from the list'] = 'Not a duplicate: remove this pair from the list';
 $lang['The tag “%s1” has been merged into “%s2”.'] = 'The tag “%s1” has been merged into “%s2”.';
 $lang['Only the %d closest pairs are shown. Close and reopen this window to see the next ones.'] = 'Only the %d closest pairs are shown. Close and reopen this window to see the next ones.';
+$lang['Piwigo AI only analyses images'] = 'Piwigo AI only analyses images';
+$lang['%d file was not sent: Piwigo AI only analyses images'] = '%d file was not sent: Piwigo AI only analyses images';
+$lang['%d files were not sent: Piwigo AI only analyses images'] = '%d files were not sent: Piwigo AI only analyses images';

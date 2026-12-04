@@ -6,6 +6,8 @@
 const str_p_ai_infos_text = "{'%s photos will be analyzed by Piwigo AI'|translate|escape:javascript}";
 const str_p_ai_cost_one = "{'%d credits will be required to analyse the selected photo.'|translate|escape:javascript}";
 const str_p_ai_cost_many = "{'%d credits will be required to analyse the %d selected photos.'|translate|escape:javascript}";
+const str_p_ai_sent_one = "{'%d photo sent to Piwigo AI'|translate|escape:javascript}";
+const str_p_ai_sent_many = "{'%d photos sent to Piwigo AI'|translate|escape:javascript}";
 const str_p_ai_unsent_one = "{'%d photo will be sent to Piwigo AI later'|translate|escape:javascript}";
 const str_p_ai_unsent_many = "{'%d photos will be sent to Piwigo AI later'|translate|escape:javascript}";
 const str_p_ai_error_one = "{'Piwigo AI: %s was not analyzed: %s'|translate|escape:javascript}";

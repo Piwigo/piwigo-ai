@@ -38,6 +38,10 @@ function p_ai_loc_end_add_uploaded_file(array $image_info)
     $logger->error('[PIWIGO AI]['.__FUNCTION__.'] Error : ' . $response['errors']);
     header('X-Piwigo-AI-Error: '.rawurlencode($response['errors']));
   }
+  else if (!isset($response['skipped']))
+  {
+    header('X-Piwigo-AI-Sent: 1');
+  }
 }
 
 /**

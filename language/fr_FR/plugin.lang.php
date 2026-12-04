@@ -200,3 +200,6 @@ $lang['Action'] = 'Action';
 $lang['Not a duplicate: remove this pair from the list'] = 'Ce n\'est pas un doublon : retirer cette paire de la liste';
 $lang['The tag “%s1” has been merged into “%s2”.'] = 'Le tag « %s1 » a bien été fusionné dans « %s2 ».';
 $lang['Only the %d closest pairs are shown. Close and reopen this window to see the next ones.'] = 'Seules les %d paires les plus proches sont affichées. Fermez et rouvrez cette fenêtre pour voir les suivantes.';
+$lang['Piwigo AI only analyses images'] = 'Piwigo AI n\'analyse que les images';
+$lang['%d file was not sent: Piwigo AI only analyses images'] = '%d fichier n\'a pas été envoyé : Piwigo AI n\'analyse que les images';
+$lang['%d files were not sent: Piwigo AI only analyses images'] = '%d fichiers n\'ont pas été envoyés : Piwigo AI n\'analyse que les images';

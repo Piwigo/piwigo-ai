@@ -979,7 +979,7 @@ DELETE FROM ' . P_AI_TICKETS_TABLE . '
 ');
 
     $response = p_ai_submit_image($image, $options);
-    if (empty($response['errors']))
+    if (empty($response['errors']) && empty($response['skipped']))
     {
       $count++;
     }
@@ -1066,6 +1066,11 @@ function p_ws_ai_analyze_image($params)
   }
 
   $response = p_ai_submit_image($image_info, $options);
+
+  if (isset($response['skipped']))
+  {
+    return new PwgError(400, l10n('Piwigo AI only analyses images'));
+  }
 
   if (isset($response['errors']))
   {

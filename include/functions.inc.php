@@ -875,8 +875,33 @@ function p_ai_default_headers()
   return $headers;
 }
 
+// the file the AI server analyses for a photo, from the gallery root: the photo itself for an image type,
+// its representative for a representative type. null for any other type: nothing is analysed
+function p_ai_analysis_file(array $image_info)
+{
+  $ext = strtolower(get_extension($image_info['path']));
+
+  if (in_array($ext, P_AI_IMAGE_TYPES))
+  {
+    return $image_info['path'];
+  }
+
+  if (in_array($ext, P_AI_REPRESENTATIVE_TYPES) && !empty($image_info['representative_ext']))
+  {
+    return original_to_representative($image_info['path'], $image_info['representative_ext']);
+  }
+
+  return null;
+}
+
+// skipped: nothing is analysed for this file, so no ticket and no credit
 function p_ai_submit_image(array $image_info, array $options)
 {
+  if (null === p_ai_analysis_file($image_info))
+  {
+    return array('skipped' => true);
+  }
+
   single_insert(
     P_AI_TICKETS_TABLE,
     array(
@@ -931,6 +956,12 @@ function p_ai_send_ticket($id, array $image_info, array $options)
 {
   global $conf;
 
+  $file = p_ai_analysis_file($image_info);
+  if (null === $file)
+  {
+    return p_ai_fail_unsent_ticket($id, l10n('Piwigo AI only analyses images'));
+  }
+
   if (p_ai_check_seeded_recently(60, 'ai_backend_down_at'))
   {
     return array('unsent' => l10n('Piwigo AI server unreachable'));
@@ -948,14 +979,14 @@ function p_ai_send_ticket($id, array $image_info, array $options)
   if ($is_accessible)
   {
     $callback = $abs_root . 'ws.php?format=json&method=pwg.ai.callback';
-    $img = $abs_root . (new SrcImage($image_info))->rel_path; // https://my-piwigo.com/./upload/2026/05/06/202605xxxxxxxx-xxxxxxx.jpg
+    $img = $abs_root . $file; // https://my-piwigo.com/./upload/2026/05/06/202605xxxxxxxx-xxxxxxx.jpg
   }
   else
   {
-    $img = realpath(PHPWG_ROOT_PATH . $image_info['path']); // /var/www/html/piwigo/upload/2026/05/06/202605xxxxxxxx-xxxxxxx.jpg
+    $img = realpath(PHPWG_ROOT_PATH . $file); // /var/www/html/piwigo/upload/2026/05/06/202605xxxxxxxx-xxxxxxx.jpg
     if (!$img || !is_file($img))
     {
-      return p_ai_fail_unsent_ticket($id, l10n('Image file not found').' => '.$image_info['path']);
+      return p_ai_fail_unsent_ticket($id, l10n('Image file not found').' => '.$file);
     }
   }
 

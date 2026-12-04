@@ -184,6 +184,7 @@ function p_ai_display_add_options()
   $template->assign('P_AI_EMBEDDING_REQUIRED', 'open' !== p_ai_tags_mode());
   $template->assign('P_AI_TAGS_NOT_INDEXED', p_ai_tags_not_indexed());
   p_ai_display_analysis_cost();
+  $template->block_footer_script(null, 'const p_ai_analysed_types = '.json_encode(array_merge(P_AI_IMAGE_TYPES, P_AI_REPRESENTATIVE_TYPES)).';');
   $template->set_filename('p_ai_analyze_options', P_AI_PATH.'/admin/template/batch_manager_global_options.tpl');
   $template->assign('P_AI_ANALYZE_OPTIONS', $template->parse('p_ai_analyze_options', true));
   $template->set_filename('p_ai_picture_options', P_AI_PATH.'/admin/template/add_picture_options.tpl');
@@ -220,6 +221,7 @@ function p_ai_element_set_global_action($action, $collection)
 
   $success = 0;
   $unsent = 0;
+  $skipped = 0;
 
   foreach ($collection as $image_id)
   {
@@ -230,6 +232,12 @@ function p_ai_element_set_global_action($action, $collection)
     }
 
     $response = p_ai_submit_image($image_info, $options);
+
+    if (isset($response['skipped']))
+    {
+      $skipped++;
+      continue;
+    }
 
     if (isset($response['unsent']))
     {
@@ -254,6 +262,11 @@ function p_ai_element_set_global_action($action, $collection)
   if ($unsent > 0)
   {
     $page['infos'][] = l10n_dec('%d photo will be sent to Piwigo AI later', '%d photos will be sent to Piwigo AI later', $unsent);
+  }
+
+  if ($skipped > 0)
+  {
+    $page['infos'][] = l10n_dec('%d file was not sent: Piwigo AI only analyses images', '%d files were not sent: Piwigo AI only analyses images', $skipped);
   }
 }
 
