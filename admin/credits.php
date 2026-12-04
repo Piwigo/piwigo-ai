@@ -13,7 +13,7 @@ check_status(ACCESS_ADMINISTRATOR);
 
 global $template, $page;
 
-$result = p_ai_get('/credits');
+$result = p_ai_refresh_credits();
 
 // +-----------------------------------------------------------------------+
 // | template init                                                         |

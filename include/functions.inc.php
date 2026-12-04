@@ -167,6 +167,41 @@ function p_ai_origin_hash()
   return sha1('piwigo_ai'.$conf['secret_key']);
 }
 
+// the last answer of GET /credits: credits, usage, costs, and checked_at, the time of the last attempt
+function p_ai_credits()
+{
+  $credits = safe_unserialize(conf_get_param('piwigo_ai_credits', null));
+
+  return is_array($credits) ? $credits : null;
+}
+
+// a failed attempt counts too: a server that is down is not called again on every page
+function p_ai_credits_are_stale()
+{
+  $credits = p_ai_credits();
+
+  return (time() - (int) ($credits['checked_at'] ?? 0)) >= P_AI_CREDITS_MAX_AGE;
+}
+
+function p_ai_refresh_credits()
+{
+  $response = p_ai_get('/credits');
+
+  $credits = p_ai_credits() ?? array();
+  if (isset($response['credits']))
+  {
+    $credits = array(
+      'credits' => $response['credits'],
+      'usage' => $response['usage'] ?? null,
+      'costs' => $response['costs'] ?? null,
+    );
+  }
+  $credits['checked_at'] = time();
+  conf_update_param('piwigo_ai_credits', $credits, true);
+
+  return $response;
+}
+
 function p_ai_analyze($image, $callback, $options = [])
 {
   $post_data = array(

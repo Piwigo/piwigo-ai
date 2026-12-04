@@ -18,3 +18,4 @@ define('P_AI_MAX_TAGS', 5);
 define('P_AI_POLL_LIMIT', 100);
 define('P_AI_STATUS_MAX_CALLS', 20);
 define('P_AI_DUPLICATE_PAIRS', 50);
+define('P_AI_CREDITS_MAX_AGE', 900);

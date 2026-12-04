@@ -57,6 +57,11 @@ function p_ai_loc_end_admin()
 
   p_ai_display_menu();
 
+  if (p_ai_credits_are_stale())
+  {
+    p_ai_display_credits_refresh();
+  }
+
   switch ($page['page'])
   {
     case 'photo':
@@ -74,6 +79,19 @@ function p_ai_loc_end_admin()
     default:
       break;
   }
+}
+
+// asked by the page once displayed, so no page waits for the AI server
+function p_ai_display_credits_refresh()
+{
+  global $template;
+
+  $template->block_footer_script(null, 'const p_ai_credits_token = "'.get_pwg_token().'";');
+  $template->func_combine_script(array(
+    'id' => 'p_ai_script_refresh_credits',
+    'load' => 'footer',
+    'path' => P_AI_PATH.'admin/js/refresh_credits.js',
+  ));
 }
 
 function p_ai_display_photo()

@@ -17,7 +17,7 @@ include_once(PHPWG_ROOT_PATH.'admin/include/functions_upload.inc.php');
 $post_max_size = get_ini_size('post_max_size');
 
 $statistiques = p_ai_get_stats();
-$credits = p_ai_get('/credits');
+$credits = p_ai_refresh_credits();
 
 if (!isset($credits['credits']))
 {

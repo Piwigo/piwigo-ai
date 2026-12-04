@@ -279,6 +279,21 @@ function p_ai_add_methods($arr)
     )
   );
 
+  $service->addMethod(
+    'pwg.ai.refresh_credits',
+    'p_ws_ai_refresh_credits',
+    array(
+      'pwg_token' => array(),
+    ),
+    'Ask the AI server for the credits, the usage and the costs, when what the plugin keeps of them is too old.',
+    null,
+    array(
+      'hidden' => true,
+      'post_only' => true,
+      'admin_only' => true,
+    )
+  );
+
 }
 
 /**
@@ -1077,6 +1092,29 @@ function p_ws_ai_analysis_state($params)
   include_once(P_AI_PATH.'include/admin_functions.inc.php');
 
   return p_ai_get_image_analysis_state($params['image_id']);
+}
+
+/**
+ * `WS Piwigo AI` : Refresh the credits kept by the plugin, called by the administration pages
+ */
+function p_ws_ai_refresh_credits($params)
+{
+  if (get_pwg_token() != $params['pwg_token'])
+  {
+    return new PwgError(403, l10n('Invalid security token'));
+  }
+
+  if (!connected_with_pwg_ui())
+  {
+    return new PwgError(401, 'Access Denied');
+  }
+
+  if (p_ai_credits_are_stale())
+  {
+    p_ai_refresh_credits();
+  }
+
+  return 'Credits checked';
 }
 
 /**
