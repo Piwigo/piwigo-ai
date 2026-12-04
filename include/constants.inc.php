@@ -3,7 +3,7 @@ if (!defined('PHPWG_ROOT_PATH')) die('Hacking attempt!');
 
 global $prefixeTable;
 
-define('P_AI_VERSION', '0.0.7beta');
+define('P_AI_VERSION', '0.0.8beta');
 define('P_AI_ID', basename(dirname(__DIR__)));
 define('P_AI_PATH', PHPWG_PLUGINS_PATH . P_AI_ID . '/');
 define('P_AI_REALPATH', realpath(P_AI_PATH));
