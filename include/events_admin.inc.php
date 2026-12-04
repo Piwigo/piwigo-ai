@@ -184,6 +184,8 @@ function p_ai_display_add_options()
   $template->assign('P_AI_EMBEDDING_REQUIRED', 'open' !== p_ai_tags_mode());
   $template->assign('P_AI_TAGS_NOT_INDEXED', p_ai_tags_not_indexed());
   p_ai_display_analysis_cost();
+  $template->set_filename('p_ai_analyze_options', P_AI_PATH.'/admin/template/batch_manager_global_options.tpl');
+  $template->assign('P_AI_ANALYZE_OPTIONS', $template->parse('p_ai_analyze_options', true));
   $template->set_filename('p_ai_picture_options', P_AI_PATH.'/admin/template/add_picture_options.tpl');
   $template->parse('p_ai_picture_options');
 }

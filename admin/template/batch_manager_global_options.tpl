@@ -26,5 +26,5 @@
   <p class="hidden shrink-0 whitespace-nowrap m-0! tiptip" title="{'Credits per photo'|translate}" data-p-ai-cost><output data-p-ai-cost-value></output> <i class="icon-ai-token"></i></p>
 </div>
 {if $P_AI_TAGS_NOT_INDEXED}
-<p class="text-xs italic mt-1"><i class="icon-attention"></i> {'%d tags of the gallery are not indexed: they cannot be chosen until they are indexed, from the Piwigo AI overview.'|translate:$P_AI_TAGS_NOT_INDEXED}</p>
+<p class="text-xs italic mt-1" data-p-ai-tags-warning><i class="icon-attention"></i> {'%d tags of the gallery are not indexed: they cannot be chosen until they are indexed, from the Piwigo AI overview.'|translate:$P_AI_TAGS_NOT_INDEXED}</p>
 {/if}

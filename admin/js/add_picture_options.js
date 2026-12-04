@@ -10,10 +10,11 @@ let p_ai_upload_unsent = 0;
 
 const p_ai_infos = $('#p_ai_infos');
 const p_ai_upload = $('#togglePwgAiMode');
-const p_ai_upload_caption = $('#pAiUploadCaption');
-const p_ai_upload_tagging = $('#pAiUploadTagging');
-const p_ai_upload_ocr = $('#pAiUploadOCR');
-const p_ai_upload_embedding = $('#pAiUploadEmbedding');
+const p_ai_upload_options = $('#p_ai_options_content');
+const p_ai_upload_caption = p_ai_upload_options.find('[data-p-ai-option=caption]');
+const p_ai_upload_tagging = p_ai_upload_options.find('[data-p-ai-option=tagging]');
+const p_ai_upload_ocr = p_ai_upload_options.find('[data-p-ai-option=ocr]');
+const p_ai_upload_embedding = p_ai_upload_options.find('[data-p-ai-option=embedding]');
 
 /*--------------
 On DOM load
@@ -29,12 +30,12 @@ $(function() {
     .css('left', $('#startUpload').innerWidth() + 45);
 
   const update_tags_warning = function() {
-    $('#p_ai_tags_warning').toggle(p_ai_upload.is(':checked') && p_ai_upload_tagging.is(':checked'));
+    p_ai_upload_options.find('[data-p-ai-tags-warning]').toggle(p_ai_upload.is(':checked') && p_ai_upload_tagging.is(':checked'));
   };
   update_tags_warning();
-  $('#togglePwgAiMode, #pAiUploadTagging').on('change', update_tags_warning);
+  p_ai_upload.add(p_ai_upload_tagging).on('change', update_tags_warning);
 
-  $('#p_ai_options_content').on('change', 'input', function() {
+  p_ai_upload_options.on('change', 'input', function() {
     reset_p_ai_infos(last_nb_files);
   });
 
@@ -46,10 +47,10 @@ $(function() {
 
   $('#togglePwgAiMode').on('change', function() {
     if ($(this).is(':checked')) {
-      $('#p_ai_options_content').removeClass('hidden!');
+      p_ai_upload_options.removeClass('hidden!');
       reset_p_ai_infos(last_nb_files);
     } else {
-      $('#p_ai_options_content').addClass('hidden!');
+      p_ai_upload_options.addClass('hidden!');
       p_ai_infos.fadeOut();
       p_ai_show_files_cost();
     }
@@ -138,7 +139,7 @@ function p_ai_upload_cost() {
     return 0;
   }
 
-  return p_ai_analysis_cost($('#p_ai_options_content'));
+  return p_ai_analysis_cost(p_ai_upload_options);
 }
 
 function p_ai_show_files_cost() {
