@@ -34,6 +34,16 @@ $(function() {
   update_tags_warning();
   $('#togglePwgAiMode, #pAiUploadTagging').on('change', update_tags_warning);
 
+  $('#p_ai_options_content').on('change', 'input', function() {
+    reset_p_ai_infos(last_nb_files);
+  });
+
+  // the core rebuilds the whole list whenever it changes: the cost is put back on each file
+  const file_list = document.querySelector('ul.plupload_filelist');
+  if (file_list) {
+    new MutationObserver(p_ai_show_files_cost).observe(file_list, { childList: true });
+  }
+
   $('#togglePwgAiMode').on('change', function() {
     if ($(this).is(':checked')) {
       $('#p_ai_options_content').removeClass('hidden!');
@@ -41,6 +51,7 @@ $(function() {
     } else {
       $('#p_ai_options_content').addClass('hidden!');
       p_ai_infos.fadeOut();
+      p_ai_show_files_cost();
     }
   });
 
@@ -48,17 +59,6 @@ $(function() {
 
   p_uploader = $('#uploader').pluploadQueue();
   if (p_uploader) {
-    // Todo: update uploader to add icon-robot-head
-    // p_uploader.bind('FilesAdded', function(up, files) {
-    //   setTimeout(function() {
-    //     files.forEach(function(file) {
-    //       $('#' + file.id + ' .plupload_clearer').before(
-    //         '<div class="p-ai-file-info text-right"><i class="icon-robot-head"></i></div>'
-    //       );
-    //     });
-    //   }, 0);
-    // });
-
     p_uploader.bind('PostInit', function(up) {
       // negative priority so we run AFTER photos_add_direct.js BeforeUpload
       up.bind('BeforeUpload', function(up, file) {
@@ -110,6 +110,8 @@ $(function() {
 });
 
 function reset_p_ai_infos(nb_files) {
+  p_ai_show_files_cost();
+
   if (!is_ai_checked()) {
     return;
   }
@@ -119,8 +121,38 @@ function reset_p_ai_infos(nb_files) {
   } else {
     p_ai_infos.fadeOut();
   }
-  const text = sprintf(str_p_ai_infos_text, nb_files);
+
+  const cost = p_ai_upload_cost();
+  let text = sprintf(str_p_ai_infos_text, nb_files);
+  if (cost > 0) {
+    text = nb_files === 1
+      ? sprintf(str_p_ai_cost_one, cost)
+      : sprintf(str_p_ai_cost_many, cost * nb_files, nb_files);
+  }
   $('#p_ai_infos_text').text(text);
+}
+
+// the credits one photo costs with the options checked: 0 when the analysis is off or the costs are not known
+function p_ai_upload_cost() {
+  if (!p_ai_costs || !p_ai_upload.is(':checked')) {
+    return 0;
+  }
+
+  return p_ai_analysis_cost($('#p_ai_options_content'));
+}
+
+function p_ai_show_files_cost() {
+  const cost = p_ai_upload_cost();
+
+  $('ul.plupload_filelist li[id]').each(function() {
+    const file = $(this);
+    file.find('.p-ai-file-cost').remove();
+    if (cost > 0) {
+      file.find('.plupload_clearer').before(
+        '<div class="p-ai-file-cost"><i class="icon-robot-head"></i>' + cost + ' <i class="icon-ai-token"></i></div>'
+      );
+    }
+  });
 }
 
 function p_ai_response_header(headers, name) {

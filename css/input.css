@@ -20,6 +20,14 @@
   @apply mt-3 flex! flex-col gap-3;
 }
 
+.p-ai-file-cost {
+  @apply float-right mr-6 whitespace-nowrap;
+}
+
+.p-ai-file-cost .icon-robot-head {
+  @apply mr-1 text-[#F3A73B];
+}
+
 .p-ai-line-actions {
   @apply inline-flex items-center bg-gray-100 dark:bg-[#252525] text-gray-600 dark:text-[#a1a1a1] text-xs px-2 py-1 rounded font-medium;
 }

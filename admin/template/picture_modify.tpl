@@ -91,7 +91,6 @@ const p_ai_str_analyze_unsent = "{'%d photo will be sent to Piwigo AI later'|tra
         {'An analysis of this photo is already pending. You can ask for a new one once it is finished.'|translate}
       </div>
       {$P_AI_ANALYZE_OPTIONS}
-      <p>{'As a reminder, this will cost you %s credit.'|translate:$P_AI_ANALYSIS_COST}</p>
     </div>
 
     <div class="modal-footer">

@@ -81,6 +81,21 @@ function p_ai_loc_end_admin()
   }
 }
 
+// the cost shown at the end of the analysis options, from the costs the AI server gave last
+function p_ai_display_analysis_cost()
+{
+  global $template;
+
+  $credits = p_ai_credits();
+
+  $template->block_footer_script(null, 'const p_ai_costs = '.json_encode($credits['costs'] ?? null).';');
+  $template->func_combine_script(array(
+    'id' => 'p_ai_script_analysis_cost',
+    'load' => 'footer',
+    'path' => P_AI_PATH.'admin/js/analysis_cost.js',
+  ));
+}
+
 // asked by the page once displayed, so no page waits for the AI server
 function p_ai_display_credits_refresh()
 {
@@ -120,11 +135,12 @@ function p_ai_display_photo()
   ));
   $template->set_filename('p_ai_analyze_options', P_AI_PATH.'/admin/template/batch_manager_global_options.tpl');
 
+  p_ai_display_analysis_cost();
+
   $template->set_filename('p_ai_picture_modify', P_AI_PATH.'/admin/template/picture_modify.tpl');
   $template->assign(array(
     'P_AI_IMG' => $img,
     'P_AI_ANALYZE_OPTIONS' => $template->parse('p_ai_analyze_options', true),
-    'P_AI_ANALYSIS_COST' => 1,
   ));
   $template->parse('p_ai_picture_modify');
 }
@@ -167,6 +183,7 @@ function p_ai_display_add_options()
 
   $template->assign('P_AI_EMBEDDING_REQUIRED', 'open' !== p_ai_tags_mode());
   $template->assign('P_AI_TAGS_NOT_INDEXED', p_ai_tags_not_indexed());
+  p_ai_display_analysis_cost();
   $template->set_filename('p_ai_picture_options', P_AI_PATH.'/admin/template/add_picture_options.tpl');
   $template->parse('p_ai_picture_options');
 }
@@ -245,6 +262,7 @@ function p_ai_element_set_global_add_action()
   $template->assign('P_AI_EMBEDDING_REQUIRED', 'open' !== p_ai_tags_mode());
   $template->assign('P_AI_TAGS_NOT_INDEXED', p_ai_tags_not_indexed());
   $template->set_filename('p_ai_analyze_options', P_AI_PATH.'/admin/template/batch_manager_global_options.tpl');
+  p_ai_display_analysis_cost();
 
   $template->append(
     'element_set_global_plugins_actions',
