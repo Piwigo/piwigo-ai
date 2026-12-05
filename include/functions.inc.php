@@ -519,6 +519,54 @@ SELECT tag_id, 1 - VEC_DISTANCE_COSINE(embedding, VEC_FromText(\''.pwg_db_real_e
 ;', 'tag_id', 'score');
 }
 
+// the photos closest to a sentence, among those that have a vector of the model the AI server answers with:
+// array('images' => array(image_id => score), 'searchable' => how many photos were compared), or array('error' => message)
+function p_ai_search_images($text)
+{
+  $text = mb_substr(trim((string)preg_replace('/\s+/u', ' ', (string)$text)), 0, 255, 'UTF-8');
+  if ('' === $text)
+  {
+    return array('error' => l10n('Describe the photos you are looking for'));
+  }
+
+  $response = p_ai_post('/embed/text', array('text' => $text));
+  if (isset($response['errors']))
+  {
+    if (p_ai_is_usage_refusal($response))
+    {
+      return array('error' => l10n('Usage limit reached, try again when the next session starts'));
+    }
+
+    return array('error' => p_ai_error_message($response));
+  }
+
+  $vector = p_ai_valid_embedding($response['embedding'] ?? null);
+  $model = $response['embedding_model'] ?? null;
+  if (null === $vector || !is_string($model))
+  {
+    return array('error' => l10n('Invalid response from the Piwigo AI server'));
+  }
+
+  $same_model = 'embedding_model = \''.pwg_db_real_escape_string($model).'\'';
+
+  list($searchable) = pwg_db_fetch_row(pwg_query('
+SELECT COUNT(*)
+  FROM '.P_AI_IMAGE_VECTORS_TABLE.'
+  WHERE '.$same_model.'
+;'));
+
+  $images = query2array('
+SELECT image_id, 1 - VEC_DISTANCE_COSINE(embedding, VEC_FromText(\''.pwg_db_real_escape_string(json_encode($vector)).'\')) AS score
+  FROM '.P_AI_IMAGE_VECTORS_TABLE.'
+  WHERE '.$same_model.'
+  HAVING score >= '.number_format(p_ai_conf_score('piwigo_ai_search_min_score', 0.05), 3, '.', '').'
+  ORDER BY score DESC
+  LIMIT '.P_AI_SEARCH_LIMIT.'
+;', 'image_id', 'score');
+
+  return array('images' => $images, 'searchable' => (int)$searchable);
+}
+
 // the indexed tags closest to a tag, the closest first: id, name as it is displayed, similarity
 // (1 - cosine distance) and number of photos. null when the tag has no vector.
 // The two vectors are compared in the database, they never come to PHP

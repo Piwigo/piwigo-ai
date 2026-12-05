@@ -217,3 +217,5 @@ $lang['You have already sent a message recently. Please try again later.'] = 'Vo
 $lang['During the open beta, every account is brought back to %d credits every day.'] = 'Pendant l\'open beta, chaque compte est remis à %d crédits tous les jours.';
 $lang['Need more? Ask us with the "Bug and feedback" form.'] = 'Il vous en faut plus ? Demandez-les-nous avec le formulaire « Bug et feedback ».';
 $lang['Hello, I would like more credits to keep testing Piwigo AI, please.'] = 'Bonjour, j\'aimerais avoir plus de crédits pour continuer à tester Piwigo AI, s\'il vous plaît.';
+$lang['Describe the photos you are looking for'] = 'Décrivez les photos que vous cherchez';
+$lang['Usage limit reached, try again when the next session starts'] = 'Limite d\'usage atteinte, réessayez au début de la prochaine session';

@@ -129,6 +129,22 @@ function p_ai_add_methods($arr)
   );
 
   $service->addMethod(
+    'pwg.ai.search',
+    'p_ws_ai_search',
+    array(
+      'query' => array(),
+      'pwg_token' => array(),
+    ),
+    'Returns the photos closest to a description, with their similarity. Only the photos that have an embedding are searched.',
+    null,
+    array(
+      'hidden' => false,
+      'post_only' => false,
+      'admin_only' => true,
+    )
+  );
+
+  $service->addMethod(
     'pwg.ai.duplicate_tags',
     'p_ws_ai_duplicate_tags',
     array(),
@@ -792,6 +808,47 @@ function p_ws_ai_tags_indexation($params)
   }
 
   return p_ai_get_tags_indexation_state();
+}
+
+/**
+ * `WS Piwigo AI` : Search the photos by a description, with the vectors of the photos
+ */
+function p_ws_ai_search($params)
+{
+  // it costs usage: not to be triggered from another site
+  if (get_pwg_token() != $params['pwg_token'])
+  {
+    return new PwgError(403, l10n('Invalid security token'));
+  }
+
+  if (!connected_with_pwg_ui())
+  {
+    return new PwgError(401, 'Access Denied');
+  }
+
+  // piwigo applies addslashes() to every param
+  $result = p_ai_search_images(stripslashes($params['query']));
+  if (isset($result['error']))
+  {
+    return new PwgError(400, $result['error']);
+  }
+
+  list($total) = pwg_db_fetch_row(pwg_query('
+SELECT COUNT(*)
+  FROM '.IMAGES_TABLE.'
+;'));
+
+  $images = array();
+  foreach ($result['images'] as $image_id => $score)
+  {
+    $images[] = array('id' => (int)$image_id, 'score' => round((float)$score, 4));
+  }
+
+  return array(
+    'images' => $images,
+    'searchable' => $result['searchable'],
+    'total' => (int)$total,
+  );
 }
 
 /**

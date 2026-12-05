@@ -80,6 +80,7 @@ The similarities used by the plugin can be changed in `local/config/config.inc.p
 | `$conf['piwigo_ai_tags_similar_score']` | 0.85 | A tag less close than this is not listed among the similar tags. |
 | `$conf['piwigo_ai_tags_min_score']` | 0.08 | Smart and closed modes: a tag less close to the photo than this is not associated. |
 | `$conf['piwigo_ai_tags_same_score']` | 0.95 | Smart and closed modes: a tag proposed by the AI at least this close to an indexed tag becomes that tag. |
+| `$conf['piwigo_ai_search_min_score']` | 0.05 | Search by description: a photo less close to the sentence than this is not returned. |
 | `$conf['piwigo_ai_tags_redundant_score']` | 0.88 | Smart mode: a new tag at least this close to a tag already kept for the photo is not created. |
 
 Example:
