@@ -32,7 +32,7 @@ class piwigo_ai_maintain extends PluginMaintain
 
     if (!p_ai_check_db_compatibility())
     {
-      $errors = p_ai_db_refused_message();
+      $errors[] = p_ai_db_refused_message();
       return;
     }
 
@@ -56,14 +56,14 @@ class piwigo_ai_maintain extends PluginMaintain
     // deactivate and reactivate the plugin, and the migrations that waited run here
     if (!p_ai_check_db_compatibility(true))
     {
-      $errors = p_ai_db_refused_message();
+      $errors[] = p_ai_db_refused_message();
       return;
     }
     p_ai_run_migrations();
 
     if (!p_ai_check_connection($this->default_conf))
     {
-      $errors = l10n('Unable to connect to the Piwigo AI server');
+      $errors[] = l10n('Unable to connect to the Piwigo AI server');
     }
   }
 
@@ -88,7 +88,7 @@ class piwigo_ai_maintain extends PluginMaintain
     }
 
     // a refused database is told by main.inc.php: the core gives its own page errors here,
-    // an array that install() would replace with a string
+    // an array that install() would add its message to
     $ignored = array();
     $this->install($new_version, $ignored);
   }
