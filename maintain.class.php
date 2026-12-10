@@ -87,6 +87,13 @@ class piwigo_ai_maintain extends PluginMaintain
       conf_delete_param('ai_check_tickets_running'); // clean stucked exec
     }
 
+    // a refused database is tested again: it may have been upgraded since
+    include_once(P_AI_PATH . 'include/functions.inc.php');
+    if (false === conf_get_param('piwigo_ai_db_compatibility', null))
+    {
+      p_ai_check_db_compatibility(true);
+    }
+
     // a refused database is told by main.inc.php: the core gives its own page errors here,
     // an array that install() would add its message to
     $ignored = array();
