@@ -1299,7 +1299,8 @@ SELECT id
   }
 
   $results = array();
-  $images_update = array();
+  $captions_update = array();
+  $ocr_update = array();
   $tickets_completed = array();
   $tickets_failed = array();
   $embeddings = array();
@@ -1356,21 +1357,29 @@ SELECT id
       continue;
     }
 
-    // image columns (mass_updates expects pre-escaped values)
-    $ocr = null;
-    if (!empty($result['ocr']))
+    // image columns (mass_updates expects pre-escaped values). Only what this ticket asked for is
+    // written: an analysis of the tags alone keeps the description and the text already there.
+    // Asked and not found, the column is emptied. Same defaults as p_ai_analyze
+    if ($options['caption'] ?? true)
     {
-      $ocr = pwg_db_real_escape_string(json_encode($result['ocr'], JSON_UNESCAPED_UNICODE));
+      $captions_update[] = array(
+        'id' => $image_id,
+        'ai_description' => !empty($result['caption'])
+          ? pwg_db_real_escape_string($result['caption'])
+          : null,
+      );
     }
-    $images_update[] = array(
-      'id' => $image_id,
-      'ocr' => $ocr,
-      'ai_description' => !empty($result['caption'])
-        ? pwg_db_real_escape_string($result['caption'])
-        : null,
-    );
+    if ($options['ocr'] ?? true)
+    {
+      $ocr_update[] = array(
+        'id' => $image_id,
+        'ocr' => !empty($result['ocr'])
+          ? pwg_db_real_escape_string(json_encode($result['ocr'], JSON_UNESCAPED_UNICODE))
+          : null,
+      );
+    }
 
-    // embedding (per-row: needs a SQL function, unfit for mass_updates)
+    // embedding (written apart: needs a SQL function, unfit for mass_updates)
     if (!empty($result['embedding']))
     {
       $vector = p_ai_valid_embedding($result['embedding']);
@@ -1430,23 +1439,42 @@ SELECT id
 
   // --- bulk writes ---
 
-  if (!empty($images_update))
+  if (!empty($captions_update))
   {
     mass_updates(
       IMAGES_TABLE,
-      array('primary' => array('id'), 'update' => array('ocr', 'ai_description')),
-      $images_update
+      array('primary' => array('id'), 'update' => array('ai_description')),
+      $captions_update
     );
   }
 
-  foreach ($embeddings as $image_id => $embedding)
+  if (!empty($ocr_update))
   {
-    // the id is read from the images table: a photo deleted in the meantime gets no row
+    mass_updates(
+      IMAGES_TABLE,
+      array('primary' => array('id'), 'update' => array('ocr')),
+      $ocr_update
+    );
+  }
+
+  // one query for 50 vectors, a vector is about 10 KB of text: 2 queries for a full poll.
+  // The id is read from the images table: a photo deleted in the meantime gets no row
+  foreach (array_chunk($embeddings, 50, true) as $chunk)
+  {
+    $rows = array();
+    foreach ($chunk as $image_id => $embedding)
+    {
+      $rows[] = 'SELECT '.(int)$image_id.' AS image_id, VEC_FromText(\''.$embedding['vector'].'\') AS embedding, '
+        .$embedding['model'].' AS embedding_model';
+    }
+
     pwg_query('
 REPLACE INTO `'.P_AI_IMAGE_VECTORS_TABLE.'` (`image_id`, `embedding`, `embedding_model`)
-  SELECT id, VEC_FromText(\''.$embedding['vector'].'\'), '.$embedding['model'].'
-    FROM `'.IMAGES_TABLE.'`
-    WHERE id = '.(int)$image_id.'
+  SELECT i.id, v.embedding, v.embedding_model
+    FROM (
+      '.implode("\n      UNION ALL ", $rows).'
+    ) AS v
+    JOIN `'.IMAGES_TABLE.'` AS i ON i.id = v.image_id
 ;');
   }
 
