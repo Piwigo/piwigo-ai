@@ -104,6 +104,18 @@ const p_ai_str_mode_private = "{'private'|translate|escape:javascript}";
         <span>{'Analysis'|translate}</span>
         <span>{if $P_AI_ANALYSIS_UP === true}{'Available'|translate}{elseif $P_AI_ANALYSIS_UP === false}{'Unavailable'|translate}{else}{'Unknown'|translate}{/if}</span>
       </div>
+      {if $P_AI_TRAFFIC}
+      <div class="flex items-center justify-between">
+        <span>{'Traffic'|translate}</span>
+        <span>{if $P_AI_TRAFFIC == 'low'}{'Low traffic'|translate}{elseif $P_AI_TRAFFIC == 'medium'}{'Medium traffic'|translate}{else}{'High traffic'|translate}{/if}</span>
+      </div>
+      {/if}
+      {if $P_AI_ANALYSIS_SECONDS}
+      <div class="flex items-center justify-between">
+        <span>{'Current average analysis duration'|translate}</span>
+        <span class="ml-2 shrink-0">{$P_AI_ANALYSIS_SECONDS}s</span>
+      </div>
+      {/if}
       <div class="flex items-center justify-between">
         <span>{'Mode'|translate}</span>
         <span id="p_ai_server_mode">{if $P_AI_CONFIG.is_accessible}{"public"|translate}{else}{"private"|translate}{/if}</span>
