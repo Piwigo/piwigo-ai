@@ -22,5 +22,7 @@ define('P_AI_SEARCH_LIMIT', 100);
 define('P_AI_CREDITS_MAX_AGE', 900);
 define('P_AI_FEEDBACK_WAIT', 900);
 define('P_AI_BETA_DAILY_CREDITS', 1000);
+// in KB, as images.filesize: what the AI server accepts (analysis.max_image_size of the backend)
+define('P_AI_MAX_IMAGE_KB', 15 * 1024);
 define('P_AI_IMAGE_TYPES', array('jpg', 'jpeg', 'png', 'webp'));
 define('P_AI_REPRESENTATIVE_TYPES', array('tif', 'tiff', 'heic', 'psd', 'eps'));

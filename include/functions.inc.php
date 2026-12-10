@@ -942,6 +942,63 @@ function p_ai_analysis_file(array $image_info)
   return null;
 }
 
+// the derivative sent in place of a photo too heavy for the AI server: the largest size enabled in the
+// gallery. null when the original is sent: light enough, not an image file, already smaller than that
+// size, or a size with the watermark, which the AI would describe and read.
+// Only the heavy photos: made smaller, a photo loses the small text the AI can still read
+function p_ai_analysis_derivative(array $image_info)
+{
+  if (!in_array(strtolower(get_extension($image_info['path'])), P_AI_IMAGE_TYPES))
+  {
+    return null;
+  }
+
+  // a photo just uploaded comes without its size
+  $kb = $image_info['filesize'] ?? floor((int)@filesize(PHPWG_ROOT_PATH.$image_info['path']) / 1024);
+  if ($kb < P_AI_MAX_IMAGE_KB)
+  {
+    return null;
+  }
+
+  $types = array_keys(ImageStdParams::get_defined_type_map());
+  $type = end($types);
+  if (false === $type || ImageStdParams::get_by_type($type)->use_watermark)
+  {
+    return null;
+  }
+
+  $derivative = new DerivativeImage($type, new SrcImage($image_info));
+
+  return $derivative->same_as_source() ? null : $derivative;
+}
+
+function p_ai_derivative_url(DerivativeImage $derivative)
+{
+  set_make_full_url();
+  $url = $derivative->get_url();
+  unset_make_full_url();
+
+  return $url;
+}
+
+// the file of a derivative. Piwigo only makes it when its url is asked: it is asked here when the file
+// is missing or outdated, as Piwigo does for a new photo (add_uploaded_file). null when it was not made
+function p_ai_derivative_file(DerivativeImage $derivative)
+{
+  $path = $derivative->get_path();
+
+  if (!$derivative->is_cached() || !is_file($path))
+  {
+    include_once(PHPWG_ROOT_PATH.'admin/include/functions.php');
+
+    $made = '';
+    fetchRemote(p_ai_derivative_url($derivative), $made);
+    clearstatcache(true, $path);
+  }
+
+  return is_file($path) ? realpath($path) : null;
+}
+
 // skipped: nothing is analysed for this file, so no ticket and no credit
 function p_ai_submit_image(array $image_info, array $options)
 {
@@ -1021,6 +1078,7 @@ function p_ai_send_ticket($id, array $image_info, array $options)
   }
 
   $abs_root = get_absolute_root_url();
+  $derivative = p_ai_analysis_derivative($image_info);
 
   $is_accessible = $conf['piwigo_ai']['is_accessible'];
   $callback = null;
@@ -1028,10 +1086,20 @@ function p_ai_send_ticket($id, array $image_info, array $options)
   {
     $callback = $abs_root . 'ws.php?format=json&method=pwg.ai.callback';
     $img = $abs_root . $file; // https://my-piwigo.com/./upload/2026/05/06/202605xxxxxxxx-xxxxxxx.jpg
+    if (null !== $derivative)
+    {
+      // the gallery makes the file when the AI server asks for it
+      $img = p_ai_derivative_url($derivative);
+    }
   }
   else
   {
     $img = realpath(PHPWG_ROOT_PATH . $file); // /var/www/html/piwigo/upload/2026/05/06/202605xxxxxxxx-xxxxxxx.jpg
+    if (null !== $derivative)
+    {
+      // not made: the original is sent, and refused as too heavy
+      $img = p_ai_derivative_file($derivative) ?? $img;
+    }
     if (!$img || !is_file($img))
     {
       return p_ai_fail_unsent_ticket($id, l10n('Image file not found').' => '.$file);
