@@ -12,6 +12,7 @@ class piwigo_ai_maintain extends PluginMaintain
     'account_id' => null,
     'api_key' => null,
     'display_ai_description' => false,
+    'search_ai_texts' => true,
     'tags_mode' => 'smart',
   );
 

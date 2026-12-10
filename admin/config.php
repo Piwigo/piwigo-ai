@@ -24,6 +24,8 @@ $template->assign(array(
   'P_AI_SERVER_ONLINE' => $health['up'] ?? false,
   'P_AI_ANALYSIS_UP' => $health['ai_server_up'] ?? null,
   'P_AI_TRAFFIC' => $traffic,
+  // the search by words takes fields from plugins since Piwigo 17
+  'P_AI_SEARCH_EXTENSIBLE' => version_compare(PHPWG_VERSION, '17', '>='),
   'P_AI_ANALYSIS_SECONDS' => $analysis_seconds,
   'P_AI_SERVER_DOMAIN' => preg_replace("(^https?://)", "", $conf['piwigo_ai']['url_server_ai']),
 ));

@@ -13,6 +13,11 @@ function p_ai_init()
     $conf['piwigo_ai']['display_ai_description'] = false;
     $config_updated = true;
   }
+  if (!isset($conf['piwigo_ai']['search_ai_texts']))
+  {
+    $conf['piwigo_ai']['search_ai_texts'] = true;
+    $config_updated = true;
+  }
   if ($config_updated)
   {
     conf_update_param('piwigo_ai', $conf['piwigo_ai'], true);

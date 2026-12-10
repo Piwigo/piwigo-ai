@@ -40,6 +40,10 @@ function p_ai_add_methods($arr)
         'flags' => WS_PARAM_OPTIONAL,
         'type' => WS_TYPE_BOOL,
       ),
+      'search_ai_texts' => array(
+        'flags' => WS_PARAM_OPTIONAL,
+        'type' => WS_TYPE_BOOL,
+      ),
       'tags_mode' => array(
         'flags' => WS_PARAM_OPTIONAL,
       ),
@@ -604,6 +608,10 @@ function p_ws_ai_config($params)
   if (isset($params['display_ai_description']))
   {
     $new_conf['display_ai_description'] = filter_var($params['display_ai_description'], FILTER_VALIDATE_BOOLEAN);
+  }
+  if (isset($params['search_ai_texts']))
+  {
+    $new_conf['search_ai_texts'] = filter_var($params['search_ai_texts'], FILTER_VALIDATE_BOOLEAN);
   }
   if (isset($params['tags_mode']))
   {

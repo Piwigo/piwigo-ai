@@ -53,6 +53,21 @@ const p_ai_str_mode_private = "{'private'|translate|escape:javascript}";
       />
     </div>
 
+    {if $P_AI_SEARCH_EXTENSIBLE}
+    <div class="mt-4">
+      <label class="switch">
+        <input type="checkbox" name="search_ai_texts" id="search_ai_texts"
+          {if $P_AI_CONFIG.search_ai_texts} checked {/if}
+        >
+        <span class="slider round"></span>
+      </label>
+      <label for="search_ai_texts" class="font-bold">
+        {'Search in the AI texts'|translate}
+      </label>
+      <p class="text-xs">{'The gallery search also finds photos by their AI description and by the text written on them.'|translate}</p>
+    </div>
+    {/if}
+
     <div class="mt-8">
       <span class="p-1.25 rounded-full icon-tags icon-purple"></span>
       <span class="font-bold text-sm p-1.25 dark:text-[#c1c1c1]">{'Tags'|translate}</span>

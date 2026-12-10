@@ -38,6 +38,7 @@ function p_ai_save() {
   const is_accessible = $('#is_accessible').prop('checked');
   const display_ai_description = $('#display_ai_description').prop('checked');
   const description_prefix = $('#description_prefix').val();
+  const $search_ai_texts = $('#search_ai_texts');
   const tags_mode = $('.p-ai-tags-mode[data-selected="1"]').data('value');
 
   $.ajax({
@@ -50,6 +51,7 @@ function p_ai_save() {
       is_accessible,
       display_ai_description,
       tags_mode,
+      ...($search_ai_texts.length ? { search_ai_texts: $search_ai_texts.prop('checked') } : {}),
     },
     success: function(res) {
       if (res.stat === 'ok')

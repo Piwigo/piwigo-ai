@@ -49,6 +49,13 @@ function p_ai_loc_end_add_uploaded_file(array $image_info)
  */
 function p_ai_get_search_allwords_fields($fields)
 {
+  global $conf;
+
+  if (empty($conf['piwigo_ai']['search_ai_texts']))
+  {
+    return $fields;
+  }
+
   $fields['ai_description'] = l10n('AI description');
   $fields['ocr'] = l10n('Text in the image');
 

@@ -15,6 +15,8 @@ $lang['Enabled: the AI server fetches images by URL and pushes results back via 
 $lang['Disabled: Piwigo uploads image files and polls the AI server for results (works on local or private installations).'] = 'Désactivé : Piwigo envoie les fichiers image et interroge le serveur IA pour récupérer les résultats (compatible avec les installations locales ou privées).';
 $lang['Display AI descriptions in the gallery'] = 'Afficher les descriptions IA dans la galerie';
 $lang['Enable to display AI-generated descriptions after the regular photo description.'] = 'Activez pour afficher les descriptions générées par l\'IA à la suite de la description habituelle des photos.';
+$lang['Search in the AI texts'] = 'Rechercher dans les textes de l\'IA';
+$lang['The gallery search also finds photos by their AI description and by the text written on them.'] = 'La recherche de la galerie trouve aussi les photos par leur description IA et par le texte écrit dessus.';
 $lang['Description prefix'] = 'Préfixe de description';
 $lang['Optional text displayed before AI-generated descriptions.'] = 'Texte optionnel affiché avant les descriptions générées par l\'IA.';
 $lang['AI server URL'] = 'URL du serveur IA';
