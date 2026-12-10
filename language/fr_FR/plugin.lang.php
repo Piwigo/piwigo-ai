@@ -224,3 +224,4 @@ $lang['Need more? Ask us with the "Bug and feedback" form.'] = 'Il vous en faut 
 $lang['Hello, I would like more credits to keep testing Piwigo AI, please.'] = 'Bonjour, j\'aimerais avoir plus de crédits pour continuer à tester Piwigo AI, s\'il vous plaît.';
 $lang['Describe the photos you are looking for'] = 'Décrivez les photos que vous cherchez';
 $lang['Usage limit reached, try again when the next session starts'] = 'Limite d\'usage atteinte, réessayez au début de la prochaine session';
+$lang['Text in the image'] = 'Texte dans l\'image';

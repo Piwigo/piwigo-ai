@@ -45,6 +45,17 @@ function p_ai_loc_end_add_uploaded_file(array $image_info)
 }
 
 /**
+ * `Piwigo AI` : get_search_allwords_fields
+ */
+function p_ai_get_search_allwords_fields($fields)
+{
+  $fields['ai_description'] = l10n('AI description');
+  $fields['ocr'] = l10n('Text in the image');
+
+  return $fields;
+}
+
+/**
  * `Piwigo AI` : loc_end_picture
  */
 function p_ai_loc_end_picture()
