@@ -405,6 +405,13 @@ $(function() {
 
     show('list');
     table.scrollTop(scroll);
+
+    // a cut name is shown in full. tipTip writes its content as HTML: the name is escaped
+    rows.find('.p-ai-duplicate-name').each(function() {
+      if (this.scrollWidth > this.clientWidth) {
+        $(this).tipTip({ content: $('<span>').text($(this).text()).html(), delay: 0, fadeIn: 200, fadeOut: 200 });
+      }
+    });
   }
 
   function pair_of(element) {
