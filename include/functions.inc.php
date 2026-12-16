@@ -947,19 +947,25 @@ function p_ai_analysis_file(array $image_info)
   return null;
 }
 
-// the derivative sent in place of a photo too heavy for the AI server: the largest size enabled in the
-// gallery. null when the original is sent: light enough, not an image file, already smaller than that
-// size, or a size with the watermark, which the AI would describe and read.
-// Only the heavy photos: made smaller, a photo loses the small text the AI can still read
+// the derivative sent in place of a file too heavy for the AI server, a photo or a representative: the
+// largest size enabled in the gallery. null when the file itself is sent: light enough, nothing to
+// analyse, already smaller than that size, or a size with the watermark, which the AI would describe and read.
+// Only the heavy files: made smaller, a photo loses the small text the AI can still read
 function p_ai_analysis_derivative(array $image_info)
 {
-  if (!in_array(strtolower(get_extension($image_info['path'])), P_AI_IMAGE_TYPES))
+  $file = p_ai_analysis_file($image_info);
+  if (null === $file)
   {
     return null;
   }
 
-  // a photo just uploaded comes without its size
-  $kb = $image_info['filesize'] ?? floor((int)@filesize(PHPWG_ROOT_PATH.$image_info['path']) / 1024);
+  // filesize is the one of the original: a representative is weighed on the disk, as a photo just uploaded
+  $kb = $file === $image_info['path'] ? ($image_info['filesize'] ?? null) : null;
+  if (null === $kb)
+  {
+    $kb = floor((int)@filesize(PHPWG_ROOT_PATH.$file) / 1024);
+  }
+
   if ($kb < P_AI_MAX_IMAGE_KB)
   {
     return null;
