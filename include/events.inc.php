@@ -86,7 +86,7 @@ function p_ai_loc_end_picture()
   $description = $template->get_template_vars('COMMENT_IMG');
   if (!empty($description))
   {
-    $ai_description = $description.'<br><br>'.$ai_description;
+    $ai_description = $description.'<br class="p-ai-br p-ai-br-first"><br class="p-ai-br p-ai-br-second"><span class="p-ai-desc">'.$ai_description.'</span>';
   }
 
   $template->assign('COMMENT_IMG', $ai_description);
