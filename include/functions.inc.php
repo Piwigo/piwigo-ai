@@ -1430,9 +1430,16 @@ SELECT id
     }
 
     $image_id = (int)$row['image_id'];
+    // the photo was deleted in the meantime: the ticket is closed and its result acknowledged
     if (!isset($existing_images[$image_id]))
     {
-      $results[$tid] = array('errors' => 'Image not found');
+      $tickets_failed[] = array(
+        'ticket_id' => pwg_db_real_escape_string($tid),
+        'cost' => $data['cost'] ?? null,
+        'failed_message' => 'Image not found',
+        'status' => 'failed',
+      );
+      $results[$tid] = true;
       continue;
     }
 
