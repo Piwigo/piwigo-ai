@@ -665,11 +665,15 @@ function p_ws_ai_check_tickets($params)
 
   if ($params['force'])
   {
-    // timeout-aware: a stale lock from a crashed worker won't 409 forever
-    if (p_ai_check_tickets_running())
+    // an administrator takes the lock from the automatic check, which stops at its next turn:
+    // only another manual check makes this one wait
+    $lock = (string)conf_get_param('ai_check_tickets_running', '');
+    if (0 === strpos($lock, 'manual-') && p_ai_check_tickets_running())
     {
       return new PwgError(409, l10n('Automatic ticket verification is already in progress.'));
     }
+
+    p_ai_refresh_check_lock('manual');
   }
   else
   {
@@ -694,7 +698,7 @@ function p_ws_ai_check_tickets($params)
 
   foreach (p_ai_get_pending_tags_indexations() as $indexation_id)
   {
-    $count += p_ai_drain_tags_indexation($indexation_id, 20, $params['force'] ? null : $params['exec_id']);
+    $count += p_ai_drain_tags_indexation($indexation_id, 20, $params['force'] ? 'manual' : $params['exec_id']);
   }
 
   $pending_tickets = p_ai_get_pending_tickets();
@@ -708,7 +712,7 @@ function p_ws_ai_check_tickets($params)
   if (isset($polled['errors']) || !isset($polled['data']))
   {
     $logger->error('[PIWIGO_AI][CHECK TICKETS] Unable to retrieves result from AI Server');
-    if (!$params['force']) pwg_unique_exec_ends('ai_check_tickets');
+    pwg_unique_exec_ends('ai_check_tickets', $params['force'] ? 'manual' : null);
     return new PwgError(500, l10n('Error with AI Server'));
   }
 
@@ -769,9 +773,9 @@ function p_ai_check_tickets_next($params, $count)
     sleep(5);
     p_ai_fire_check_worker($params['exec_id'], $iteration + 1);
   }
-  else if (!$params['force'])
+  else
   {
-    pwg_unique_exec_ends('ai_check_tickets');
+    pwg_unique_exec_ends('ai_check_tickets', $params['force'] ? 'manual' : null);
   }
 
   return array(
