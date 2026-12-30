@@ -13,6 +13,11 @@ const str_p_ai_unsent_many = "{'%d photos will be sent to Piwigo AI later'|trans
 const str_p_ai_error_one = "{'Piwigo AI: %s was not analyzed: %s'|translate|escape:javascript}";
 const str_p_ai_error_many = "{'Piwigo AI: %d photos were not analyzed: %s'|translate|escape:javascript}";
 {/footer_script}
+{html_style}
+/* invisible file input of plupload, useless since the "Add Photos" button opens the file dialog by itself. The upload options
+   being opened on page load, it would sit on top of them and catch the clicks */
+.moxie-shim-html5 { display: none; }
+{/html_style}
 <div class="hidden" id="p_ai_options">
   <div>
     <label class="switch">
